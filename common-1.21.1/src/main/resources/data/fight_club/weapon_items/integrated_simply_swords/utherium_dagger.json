@@ -1,0 +1,10 @@
+{
+  "weapon": "dagger",
+  "material": "utherium",
+  "items": [
+    "integrated_simply_swords:knavesneeds/undergarden/utherium/sai"
+  ],
+  "replaces": [
+    "undergarden/utherium"
+  ]
+}

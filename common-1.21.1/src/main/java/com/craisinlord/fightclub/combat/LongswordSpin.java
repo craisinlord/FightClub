@@ -62,19 +62,8 @@ public final class LongswordSpin {
         WeaponSpec spec = spec(stack);
         if (spec == null || !hasSpin(stack) || heldTicks < spec.chargeTicks() || onSpinCooldown(player)
                 || !(player.level() instanceof ServerLevel level)) return;
-        CombatPosePayload pose = new CombatPosePayload(player.getId(), CombatPosePayload.SPIN);
-        CombatPlatform.sendPoseToTracking(player, pose);
-        CombatPlatform.sendToPlayer(player, pose);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), CombatSounds.LONGSWORD_SPIN,
-                SoundSource.PLAYERS, 1.0f, 0.95f + level.getRandom().nextFloat() * 0.1f);
-
-        LongswordSwings.startSpin(player, stack);
-        double y = smearY(player);
-        for (int i = 0; i < 6; i++) {
-            double angle = i * Math.PI / 3.0;
-            double dx = -Math.sin(angle), dz = Math.cos(angle);
-            sendSmear(level, player.getX() + dx * 1.4, y + (i % 2) * 0.04, player.getZ() + dz * 1.4, dx, dz, -0.85);
-        }
+        spinEffects(player, level);
+        LongswordSwings.startSpin(player, stack, CombatEnchantments.extraSpins(stack));
         int cooldown = spec.spinCooldownTicks();
         if (cooldown > 0) {
             SPIN_READY.put(player.getUUID(), level.getGameTime() + cooldown);
@@ -82,11 +71,25 @@ public final class LongswordSpin {
         }
     }
 
-    public static void spinHit(Player player, ItemStack stack, LivingEntity target) {
+    public static void spinEffects(Player player, ServerLevel level) {
+        CombatPosePayload pose = new CombatPosePayload(player.getId(), CombatPosePayload.SPIN);
+        CombatPlatform.sendPoseToTracking(player, pose);
+        CombatPlatform.sendToPlayer(player, pose);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), CombatSounds.LONGSWORD_SPIN,
+                SoundSource.PLAYERS, 1.0f, 0.95f + level.getRandom().nextFloat() * 0.1f);
+        double y = smearY(player);
+        for (int i = 0; i < 6; i++) {
+            double angle = i * Math.PI / 3.0;
+            double dx = -Math.sin(angle), dz = Math.cos(angle);
+            sendSmear(level, player.getX() + dx * 1.4, y + (i % 2) * 0.04, player.getZ() + dz * 1.4, dx, dz, -0.85);
+        }
+    }
+
+    public static void spinHit(Player player, ItemStack stack, LivingEntity target, float scale) {
         WeaponSpec spec = spec(stack);
         if (spec == null || !(player.level() instanceof ServerLevel level)) return;
         DamageSource source = player.damageSources().playerAttack(player);
-        if (spec.chargeDamage() > 0.0f && target.hurt(source, CombatWeapons.chargeDamage(stack, spec))) {
+        if (spec.chargeDamage() > 0.0f && target.hurt(source, CombatWeapons.chargeDamage(stack, spec) * scale)) {
             EnchantmentHelper.doPostAttackEffects(level, target, source);
                 CompatAbilities.onHit(stack, target, player, CompatAbilities.Hit.SPIN);
         }

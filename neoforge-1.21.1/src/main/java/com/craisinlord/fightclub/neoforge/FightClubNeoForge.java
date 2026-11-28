@@ -43,7 +43,9 @@ public final class FightClubNeoForge {
         for (CompatMaterial compat : CompatMaterial.values()) {
             if (!compat.isActive(CombatPlatform::isModLoaded)) continue;
             for (String weapon : CompatMaterial.WEAPONS) {
-                compatItems.add(ITEMS.register(compat.itemPath(weapon), () -> new CombatWeaponItem(compat.material, weapon, compat, com.craisinlord.fightclub.compat.CompatAbilities.properties(compat))));
+                compatItems.add(ITEMS.register(compat.itemPath(weapon), () -> compat.folder.equals("mysticalagriculture")
+                        ? com.craisinlord.fightclub.neoforge.compat.TinkerableCombatWeaponItem.create(compat, weapon)
+                        : new CombatWeaponItem(compat.material, weapon, compat, com.craisinlord.fightclub.compat.CompatAbilities.properties(compat))));
             }
             FightClub.LOGGER.info("Fight Club: enabled {} weapons", compat.material);
         }
@@ -123,6 +125,7 @@ public final class FightClubNeoForge {
         return switch (material) {
             case "wood" -> Tiers.WOOD;
             case "stone" -> Tiers.STONE;
+            case "copper" -> com.craisinlord.fightclub.combat.CopperTier.INSTANCE;
             case "gold" -> Tiers.GOLD;
             case "diamond" -> Tiers.DIAMOND;
             case "netherite" -> Tiers.NETHERITE;

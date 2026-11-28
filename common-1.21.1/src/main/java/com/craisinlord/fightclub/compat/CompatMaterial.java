@@ -29,6 +29,8 @@ public enum CompatMaterial implements Tier {
     ULTIMATE("antarchy", "ultimate", List.of("antarchy"), 3072, 0.0f, 5, 25, "antarchy:titanium_ingot"),
     ZANITE("aether", "zanite", List.of("aether"), 250, 2.0f, 2, 14, "#aether:gems/zanite"),
     GRAVITITE("aether", "gravitite", List.of("aether"), 1561, 3.0f, 3, 10, "#aether:processed/gravitite"),
+    SKYJADE("deep_aether", "skyjade", List.of("deep_aether"), 502, 3.0f, 3, 10, "#deep_aether:skyjade_repairing"),
+    STRATUS("deep_aether", "stratus", List.of("deep_aether"), 2031, 4.0f, 4, 15, "#deep_aether:stratus_repairing"),
     IRONWOOD("twilightforest", "ironwood", List.of("twilightforest"), 512, 2.0f, 2, 25, "#c:ingots/ironwood"),
     STEELEAF("twilightforest", "steeleaf", List.of("twilightforest"), 131, 3.0f, 3, 9, "#c:ingots/steeleaf"),
     KNIGHTMETAL("twilightforest", "knightmetal", List.of("twilightforest"), 512, 3.0f, 3, 8, "#c:ingots/knightmetal"),
@@ -44,7 +46,13 @@ public enum CompatMaterial implements Tier {
     CLOGGRUM("undergarden", "cloggrum", List.of("undergarden"), 286, 3.0f, 2, 8, "undergarden:cloggrum_ingot"),
     FROSTSTEEL("undergarden", "froststeel", List.of("undergarden"), 575, 2.0f, 2, 20, "undergarden:froststeel_ingot"),
     UTHERIUM("undergarden", "utherium", List.of("undergarden"), 1279, 3.5f, 3, 17, "undergarden:utherium_crystal"),
-    FORGOTTEN("undergarden", "forgotten", List.of("undergarden"), 1876, 3.0f, 3, 10, "undergarden:forgotten_ingot");
+    FORGOTTEN("undergarden", "forgotten", List.of("undergarden"), 1876, 3.0f, 3, 10, "undergarden:forgotten_ingot"),
+    INFERIUM("mysticalagriculture", "inferium", List.of("mysticalagriculture"), 2000, 4.0f, 3, 12, "mysticalagriculture:inferium_ingot"),
+    PRUDENTIUM("mysticalagriculture", "prudentium", List.of("mysticalagriculture"), 2800, 6.0f, 4, 14, "mysticalagriculture:prudentium_ingot"),
+    TERTIUM("mysticalagriculture", "tertium", List.of("mysticalagriculture"), 4000, 9.0f, 4, 16, "mysticalagriculture:tertium_ingot"),
+    IMPERIUM("mysticalagriculture", "imperium", List.of("mysticalagriculture"), 6000, 13.0f, 4, 18, "mysticalagriculture:imperium_ingot"),
+    SUPREMIUM("mysticalagriculture", "supremium", List.of("mysticalagriculture"), 0, 20.0f, 4, 20, "mysticalagriculture:supremium_ingot"),
+    AWAKENED_SUPREMIUM("mysticalagriculture", "awakened_supremium", List.of("mysticalagriculture"), 0, 25.0f, 4, 22, "mysticalagriculture:awakened_supremium_ingot");
 
     public static final List<String> WEAPONS = List.of("longsword", "spear", "dagger");
 

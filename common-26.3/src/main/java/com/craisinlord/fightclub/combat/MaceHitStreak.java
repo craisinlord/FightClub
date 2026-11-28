@@ -25,14 +25,14 @@ public final class MaceHitStreak {
         WeaponSpec spec = WeaponSpecs.getOrLoadBuiltin("base", "mace");
         if (spec == null || spec.hitStreakSpeedBonus() <= 0.0f || spec.hitStreakMaxStacks() <= 0) return;
         Streak previous = STREAKS.get(player.getUUID());
-        int stacks = Math.min(spec.hitStreakMaxStacks(), previous == null ? 1 : previous.stacks() + 1);
+        int stacks = Math.min(spec.hitStreakMaxStacks() + CombatEnchantments.streakStacks(player), previous == null ? 1 : previous.stacks() + 1);
         AttributeInstance speed = player.getAttribute(Attributes.ATTACK_SPEED);
         if (speed == null) return;
         speed.removeModifier(MODIFIER);
         speed.addTransientModifier(new AttributeModifier(MODIFIER, spec.hitStreakSpeedBonus() * stacks,
                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         long expire = player.level().getGameTime() + (long) Math.ceil(player.getCurrentItemAttackStrengthDelay())
-                + spec.hitStreakWindowTicks();
+                + Math.round(spec.hitStreakWindowTicks() * CombatEnchantments.streakWindow(player));
         STREAKS.put(player.getUUID(), new Streak(stacks, expire));
     }
 

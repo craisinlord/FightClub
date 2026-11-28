@@ -1,0 +1,9 @@
+{
+  "weapon": "sword",
+  "material": "iron",
+  "items": [
+    "integrated_simply_swords:*/cutlass",
+    "integrated_simply_swords:*/rapier",
+    "integrated_simply_swords:*/warglaive"
+  ]
+}

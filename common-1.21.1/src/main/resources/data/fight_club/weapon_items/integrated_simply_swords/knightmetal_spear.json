@@ -1,0 +1,10 @@
+{
+  "weapon": "spear",
+  "material": "knightmetal",
+  "items": [
+    "integrated_simply_swords:knavesneeds/twilight_forest/knightmetal/spear"
+  ],
+  "replaces": [
+    "twilightforest/knightmetal"
+  ]
+}

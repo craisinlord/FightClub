@@ -1,0 +1,18 @@
+{
+  "weapon": "longsword",
+  "material": "warden",
+  "items": [
+    "integrated_simply_swords:knavesneeds/deeperdarker/warden/longsword",
+    "integrated_simply_swords:knavesneeds/deeperdarker/warden/claymore",
+    "integrated_simply_swords:knavesneeds/deeperdarker/warden/twinblade",
+    "integrated_simply_swords:knavesneeds/deeperdarker/warden/katana",
+    "integrated_simply_swords:knavesneeds/deeperdarker/warden/glaive",
+    "integrated_simply_swords:knavesneeds/deeperdarker/warden/halberd",
+    "integrated_simply_swords:knavesneeds/deeperdarker/warden/greataxe",
+    "integrated_simply_swords:knavesneeds/deeperdarker/warden/greathammer",
+    "integrated_simply_swords:knavesneeds/deeperdarker/warden/scythe"
+  ],
+  "replaces": [
+    "deeperdarker/warden"
+  ]
+}

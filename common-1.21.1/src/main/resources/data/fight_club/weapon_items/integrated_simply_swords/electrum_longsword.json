@@ -1,0 +1,18 @@
+{
+  "weapon": "longsword",
+  "material": "electrum",
+  "items": [
+    "integrated_simply_swords:oreganized/electrum/longsword",
+    "integrated_simply_swords:oreganized/electrum/claymore",
+    "integrated_simply_swords:oreganized/electrum/twinblade",
+    "integrated_simply_swords:oreganized/electrum/katana",
+    "integrated_simply_swords:oreganized/electrum/glaive",
+    "integrated_simply_swords:oreganized/electrum/halberd",
+    "integrated_simply_swords:oreganized/electrum/greataxe",
+    "integrated_simply_swords:oreganized/electrum/greathammer",
+    "integrated_simply_swords:oreganized/electrum/scythe"
+  ],
+  "replaces": [
+    "oreganized/electrum"
+  ]
+}

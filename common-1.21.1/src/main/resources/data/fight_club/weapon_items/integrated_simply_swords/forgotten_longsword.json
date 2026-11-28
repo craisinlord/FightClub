@@ -1,0 +1,18 @@
+{
+  "weapon": "longsword",
+  "material": "forgotten",
+  "items": [
+    "integrated_simply_swords:knavesneeds/undergarden/forgotten/longsword",
+    "integrated_simply_swords:knavesneeds/undergarden/forgotten/claymore",
+    "integrated_simply_swords:knavesneeds/undergarden/forgotten/twinblade",
+    "integrated_simply_swords:knavesneeds/undergarden/forgotten/katana",
+    "integrated_simply_swords:knavesneeds/undergarden/forgotten/glaive",
+    "integrated_simply_swords:knavesneeds/undergarden/forgotten/halberd",
+    "integrated_simply_swords:knavesneeds/undergarden/forgotten/greataxe",
+    "integrated_simply_swords:knavesneeds/undergarden/forgotten/greathammer",
+    "integrated_simply_swords:knavesneeds/undergarden/forgotten/scythe"
+  ],
+  "replaces": [
+    "undergarden/forgotten"
+  ]
+}

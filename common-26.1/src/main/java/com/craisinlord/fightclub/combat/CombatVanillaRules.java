@@ -86,6 +86,7 @@ public final class CombatVanillaRules {
     }
     public static void playSwordBlockEffects(Player defender, Entity attacker) {
         if (!(defender.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        CombatEnchantments.openRiposte(defender);
         level.playSound(null, defender.getX(), defender.getY(), defender.getZ(), CombatSounds.SWORD_BLOCK,
                 net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 0.95f + level.getRandom().nextFloat() * 0.1f);
         Vec3 toward = attacker.position().subtract(defender.position()).normalize();
@@ -110,7 +111,8 @@ public final class CombatVanillaRules {
         Long ready = BASH_READY.get(player.getUUID());
         if (ready != null && now < ready) return false;
         if (!frontal(player, target, 90.0f)) return false;
-        CombatPlatform.knockback((LivingEntity) target, 1.6, player.getX() - target.getX(), player.getZ() - target.getZ(), player);
+        double concussive = CombatEnchantments.concussive(player, (LivingEntity) target, player.getUseItem());
+        CombatPlatform.knockback((LivingEntity) target, 1.6 * concussive, player.getX() - target.getX(), player.getZ() - target.getZ(), player);
         bashLanded(player, now, CombatWeapons.shieldSpec(player.getUseItem()));
         return true;
     }
@@ -144,7 +146,8 @@ public final class CombatVanillaRules {
             if (target == player || !target.isAlive() || player.isAlliedTo(target)) continue;
             if (player.distanceTo(target) > range + target.getBbWidth() * 0.5 || !frontal(player, target, angle)) continue;
             if (damage > 0.0f) target.hurtServer(level, player.damageSources().playerAttack(player), damage);
-            CombatPlatform.knockback(target, strength, player.getX() - target.getX(), player.getZ() - target.getZ(), player);
+            double concussive = CombatEnchantments.concussive(player, target, player.getUseItem());
+            CombatPlatform.knockback(target, strength * concussive, player.getX() - target.getX(), player.getZ() - target.getZ(), player);
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF,
                     target.getX(), target.getY(0.5), target.getZ(), 4, 0.2, 0.2, 0.2, 0.02);
             hit = true;

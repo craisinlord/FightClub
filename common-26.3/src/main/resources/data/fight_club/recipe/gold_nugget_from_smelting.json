@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": [
+    "fight_club:gold_longsword",
+    "fight_club:gold_dagger"
+  ],
+  "result": {
+    "id": "minecraft:gold_nugget"
+  }
+}

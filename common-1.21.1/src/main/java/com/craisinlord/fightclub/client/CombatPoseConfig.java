@@ -210,7 +210,7 @@ public class CombatPoseConfig implements ResourceManagerReloadListener {
 
         ARM_DEFAULTS.put(CombatPose.SWORD_BLOCK, new ArmPose(deg(-54.0F, -30.0F, 0.0F), null, 0.3F, 0.3F, deg(10.0F, 60.0F, 50.0F)));
         ARM_DEFAULTS.put(CombatPose.SPEAR_LOWERED, new ArmPose(deg(-20.0F, 5.0F, 0.0F), deg(-45.0F, 35.0F, 0.0F), 0.6F, 0.5F));
-        ARM_DEFAULTS.put(CombatPose.TRIDENT_LOWERED, new ArmPose(deg(-5.0F, 5.0F, 0.0F), deg(-45.0F, 35.0F, 0.0F), 0.6F, 0.5F));
+        ARM_DEFAULTS.put(CombatPose.TRIDENT_LOWERED, new ArmPose(deg(-45.0F, 5.0F, 0.0F), null, 0.6F, 0.5F));
         ARM_DEFAULTS.put(CombatPose.DAGGER_CHARGE, new ArmPose(deg(55.0F, 25.0F, 20.0F), null, 0.3F, 0.3F));
         ARM_DEFAULTS.put(CombatPose.DAGGER_POUNCE, new ArmPose(deg(-90.0F, -5.0F, 0.0F), null, 0.9F, 0.0F));
         ARM_DEFAULTS.put(CombatPose.DAGGER_THROW, new ArmPose(deg(-155.0F, 0.0F, 0.0F), null, 0.5F, 0.0F));

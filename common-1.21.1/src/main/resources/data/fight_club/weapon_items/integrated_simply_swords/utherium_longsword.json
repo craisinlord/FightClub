@@ -1,0 +1,18 @@
+{
+  "weapon": "longsword",
+  "material": "utherium",
+  "items": [
+    "integrated_simply_swords:knavesneeds/undergarden/utherium/longsword",
+    "integrated_simply_swords:knavesneeds/undergarden/utherium/claymore",
+    "integrated_simply_swords:knavesneeds/undergarden/utherium/twinblade",
+    "integrated_simply_swords:knavesneeds/undergarden/utherium/katana",
+    "integrated_simply_swords:knavesneeds/undergarden/utherium/glaive",
+    "integrated_simply_swords:knavesneeds/undergarden/utherium/halberd",
+    "integrated_simply_swords:knavesneeds/undergarden/utherium/greataxe",
+    "integrated_simply_swords:knavesneeds/undergarden/utherium/greathammer",
+    "integrated_simply_swords:knavesneeds/undergarden/utherium/scythe"
+  ],
+  "replaces": [
+    "undergarden/utherium"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "experience": 0.1,
+  "ingredient": [
+    "fight_club:iron_longsword",
+    "fight_club:iron_dagger"
+  ],
+  "result": {
+    "id": "minecraft:iron_nugget"
+  }
+}

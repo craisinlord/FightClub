@@ -43,6 +43,7 @@ public abstract class CombatProjectile extends ThrowableProjectile implements It
     public boolean isEmbedded() { return entityData.get(EMBEDDED); }
     @Override protected double getDefaultGravity() { return 0.03D; }
     private int embedTick = Integer.MIN_VALUE / 2;
+    private final it.unimi.dsi.fastutil.ints.IntOpenHashSet pierced = new it.unimi.dsi.fastutil.ints.IntOpenHashSet();
 
     public boolean isReturning() { return entityData.get(RETURNING); }
     public boolean hasDealtDamage() { return entityData.get(DEALT_DAMAGE); }
@@ -136,7 +137,10 @@ public abstract class CombatProjectile extends ThrowableProjectile implements It
     @Override protected void onHit(HitResult result) {
         if (result instanceof EntityHitResult hit) {
             if (hasDealtDamage()) return;
-            entityData.set(DEALT_DAMAGE, true);
+            boolean pierce = !isReturning() && hit.getEntity() instanceof LivingEntity && hit.getEntity() != getOwner()
+                    && pierced.size() < CombatEnchantments.pierces(getItem());
+            if (pierce) pierced.add(hit.getEntity().getId());
+            else entityData.set(DEALT_DAMAGE, true);
             if (!level().isClientSide) {
                 if (hit.getEntity() instanceof LivingEntity living && (living != getOwner() || !isReturning())) {
                     LivingEntity thrower = getOwner() instanceof LivingEntity owner ? owner : null;
@@ -149,11 +153,19 @@ public abstract class CombatProjectile extends ThrowableProjectile implements It
                     }
                     playSound(CombatSounds.PROJECTILE_HIT, 1.0F, 0.95F + random.nextFloat() * 0.1F);
                 }
+                if (pierce) {
+                    pierceOnward(hit);
+                    return;
+                }
                 if (loyalty() > 0 && canReturnTo(getOwner())) {
                     setDeltaMovement(getDeltaMovement().multiply(-0.01D, -0.1D, -0.01D));
                     startReturn();
                     return;
                 }
+            }
+            if (pierce) {
+                pierceOnward(hit);
+                return;
             }
             setDeltaMovement(getDeltaMovement().multiply(-0.01D, -0.1D, -0.01D));
             return;
@@ -164,6 +176,13 @@ public abstract class CombatProjectile extends ThrowableProjectile implements It
         setOldPosAndRot();
         if (!wasEmbedded && level().isClientSide) embedTick = tickCount;
     }
+    private void pierceOnward(EntityHitResult hit) {
+        Vec3 end = position().add(getDeltaMovement());
+        EntityHitResult next = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(level(), this, hit.getLocation(), end,
+                getBoundingBox().expandTowards(getDeltaMovement()).inflate(1.0D), this::canHitEntity);
+        if (next != null) onHit(next);
+    }
+
     protected float projectileDamage() { return 4.0F; }
     protected boolean rotationFrozen() {
         return isEmbedded() || getDeltaMovement().lengthSqr() < 1.0E-7D;
@@ -180,7 +199,7 @@ public abstract class CombatProjectile extends ThrowableProjectile implements It
     }
     protected void flightRotation() { super.updateRotation(); }
     @Override protected boolean canHitEntity(net.minecraft.world.entity.Entity entity) {
-        return !hasDealtDamage() && super.canHitEntity(entity);
+        return !hasDealtDamage() && !pierced.contains(entity.getId()) && super.canHitEntity(entity);
     }
 
     @Override protected void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {

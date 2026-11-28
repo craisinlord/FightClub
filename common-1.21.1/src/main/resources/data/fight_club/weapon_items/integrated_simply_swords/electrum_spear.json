@@ -1,0 +1,10 @@
+{
+  "weapon": "spear",
+  "material": "electrum",
+  "items": [
+    "integrated_simply_swords:oreganized/electrum/spear"
+  ],
+  "replaces": [
+    "oreganized/electrum"
+  ]
+}

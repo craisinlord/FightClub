@@ -1,0 +1,18 @@
+{
+  "weapon": "longsword",
+  "material": "knightmetal",
+  "items": [
+    "integrated_simply_swords:knavesneeds/twilight_forest/knightmetal/longsword",
+    "integrated_simply_swords:knavesneeds/twilight_forest/knightmetal/claymore",
+    "integrated_simply_swords:knavesneeds/twilight_forest/knightmetal/twinblade",
+    "integrated_simply_swords:knavesneeds/twilight_forest/knightmetal/katana",
+    "integrated_simply_swords:knavesneeds/twilight_forest/knightmetal/glaive",
+    "integrated_simply_swords:knavesneeds/twilight_forest/knightmetal/halberd",
+    "integrated_simply_swords:knavesneeds/twilight_forest/knightmetal/greataxe",
+    "integrated_simply_swords:knavesneeds/twilight_forest/knightmetal/greathammer",
+    "integrated_simply_swords:knavesneeds/twilight_forest/knightmetal/scythe"
+  ],
+  "replaces": [
+    "twilightforest/knightmetal"
+  ]
+}

@@ -51,6 +51,10 @@ public final class FightClubNeoForge {
             com.craisinlord.fightclub.combat.CombatRecovery.clear(event.getEntity());
         });
         modBus.addListener(FightClubNeoForge::registerPayloadHandlers);
+        modBus.addListener((net.neoforged.neoforge.event.ModifyDefaultComponentsEvent event) -> event.modifyMatching(
+                (item, components) -> item instanceof net.minecraft.world.item.ShieldItem,
+                builder -> builder.set(net.minecraft.core.component.DataComponents.ENCHANTABLE,
+                        new net.minecraft.world.item.enchantment.Enchantable(com.craisinlord.fightclub.combat.CombatEnchantments.SHIELD_ENCHANTABILITY))));
         modBus.addListener((net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) -> {
             if (!event.getTabKey().equals(CreativeModeTabs.COMBAT)) return;
             for (String material : MATERIALS) for (String weapon : WEAPONS) {

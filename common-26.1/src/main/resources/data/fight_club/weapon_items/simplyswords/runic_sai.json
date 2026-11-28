@@ -1,0 +1,10 @@
+{
+  "weapon": "dagger",
+  "material": "diamond",
+  "spec": {
+    "attack_damage": 6.0
+  },
+  "items": [
+    "simplyswords:runic_sai"
+  ]
+}

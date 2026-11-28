@@ -12,16 +12,20 @@ public final class CombatEnchanting {
 
     private CombatEnchanting() {}
 
-    public static boolean supports(Enchantment enchantment, ItemStack stack) {
+    public static Boolean supports(Enchantment enchantment, ItemStack stack) {
+        Boolean kind = CombatEnchantments.supportsByKind(enchantment, stack);
+        if (kind != null) return kind;
         if (loyalty(enchantment, stack)) return true;
         ItemStack reference = reference(enchantment, stack);
-        return reference != null && enchantment.isSupportedItem(reference);
+        return reference != null && enchantment.isSupportedItem(reference) ? Boolean.TRUE : null;
     }
 
-    public static boolean primary(Enchantment enchantment, ItemStack stack) {
+    public static Boolean primary(Enchantment enchantment, ItemStack stack) {
+        Boolean kind = CombatEnchantments.supportsByKind(enchantment, stack);
+        if (kind != null) return kind;
         if (loyalty(enchantment, stack)) return true;
         ItemStack reference = reference(enchantment, stack);
-        return reference != null && enchantment.isPrimaryItem(reference);
+        return reference != null && enchantment.isPrimaryItem(reference) ? Boolean.TRUE : null;
     }
 
     private static boolean loyalty(Enchantment enchantment, ItemStack stack) {

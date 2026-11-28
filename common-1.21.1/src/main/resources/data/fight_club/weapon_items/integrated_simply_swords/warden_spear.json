@@ -1,0 +1,10 @@
+{
+  "weapon": "spear",
+  "material": "warden",
+  "items": [
+    "integrated_simply_swords:knavesneeds/deeperdarker/warden/spear"
+  ],
+  "replaces": [
+    "deeperdarker/warden"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "weapon": "dagger",
+  "material": "necromium",
+  "items": [
+    "integrated_simply_swords:caverns_and_chasms/necromium/sai"
+  ],
+  "replaces": [
+    "caverns_and_chasms/necromium"
+  ]
+}

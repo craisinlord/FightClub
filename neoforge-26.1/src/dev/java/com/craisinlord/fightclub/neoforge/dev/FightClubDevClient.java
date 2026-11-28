@@ -10,6 +10,9 @@ import net.neoforged.neoforge.common.NeoForge;
 @Mod(value = FightClub.MOD_ID, dist = Dist.CLIENT)
 public final class FightClubDevClient {
     public FightClubDevClient() {
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> DevCompatTest26.tick(Minecraft.getInstance()));
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
+            DevCompatTest26.tick(Minecraft.getInstance());
+            DevEnchantTest26.tick(Minecraft.getInstance());
+        });
     }
 }

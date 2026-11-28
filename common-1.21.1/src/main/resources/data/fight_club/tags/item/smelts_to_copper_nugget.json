@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "fight_club:copper_longsword",
+      "required": false
+    },
+    {
+      "id": "fight_club:copper_spear",
+      "required": false
+    },
+    {
+      "id": "fight_club:copper_dagger",
+      "required": false
+    }
+  ]
+}

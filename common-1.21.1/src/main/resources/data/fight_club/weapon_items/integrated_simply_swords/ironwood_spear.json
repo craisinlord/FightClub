@@ -1,0 +1,10 @@
+{
+  "weapon": "spear",
+  "material": "ironwood",
+  "items": [
+    "integrated_simply_swords:knavesneeds/twilight_forest/ironwood/spear"
+  ],
+  "replaces": [
+    "twilightforest/ironwood"
+  ]
+}

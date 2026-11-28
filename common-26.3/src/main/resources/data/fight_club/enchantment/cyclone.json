@@ -1,0 +1,22 @@
+{
+  "anvil_cost": 2,
+  "description": {
+    "translate": "enchantment.fight_club.cyclone"
+  },
+  "effects": {},
+  "exclusive_set": "#fight_club:exclusive_set/sweep",
+  "max_cost": {
+    "base": 35,
+    "per_level_above_first": 9
+  },
+  "max_level": 3,
+  "min_cost": {
+    "base": 5,
+    "per_level_above_first": 9
+  },
+  "slots": [
+    "mainhand"
+  ],
+  "supported_items": "#fight_club:enchantable/longsword",
+  "weight": 5
+}

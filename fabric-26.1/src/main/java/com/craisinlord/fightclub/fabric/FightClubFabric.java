@@ -30,6 +30,10 @@ public final class FightClubFabric implements ModInitializer {
 
     @Override public void onInitialize() {
         com.craisinlord.fightclub.CombatConfig.load(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir());
+        net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents.MODIFY.register(context -> context.modify(
+                item -> item instanceof net.minecraft.world.item.ShieldItem,
+                (builder, item) -> builder.set(net.minecraft.core.component.DataComponents.ENCHANTABLE,
+                        new net.minecraft.world.item.enchantment.Enchantable(com.craisinlord.fightclub.combat.CombatEnchantments.SHIELD_ENCHANTABILITY))));
         com.craisinlord.fightclub.combat.CombatSounds.ALL.forEach((path, sound) ->
                 Registry.register(BuiltInRegistries.SOUND_EVENT, com.craisinlord.fightclub.combat.CombatSounds.id(path), sound));
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, com.craisinlord.fightclub.combat.CombatParticles.LONGSWORD_SWEEP_ID,

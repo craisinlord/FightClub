@@ -91,6 +91,7 @@ public final class FightClubFabric implements ModInitializer {
         return switch (material) {
             case "wood" -> Tiers.WOOD;
             case "stone" -> Tiers.STONE;
+            case "copper" -> com.craisinlord.fightclub.combat.CopperTier.INSTANCE;
             case "gold" -> Tiers.GOLD;
             case "diamond" -> Tiers.DIAMOND;
             case "netherite" -> Tiers.NETHERITE;

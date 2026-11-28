@@ -1,7 +1,11 @@
 package com.craisinlord.fightclub.combat;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -12,11 +16,29 @@ import java.util.function.Consumer;
 
 public final class CombatTooltips {
     private static BooleanSupplier shiftDown = () -> false;
+    private static Holder<Enchantment> pendingDescription;
+    private static Boolean enchantDescriptions;
 
     private CombatTooltips() {}
 
     public static void setShiftSupplier(BooleanSupplier supplier) {
         shiftDown = supplier;
+    }
+
+    public static void pendingDescription(Holder<Enchantment> enchantment) {
+        pendingDescription = enchantment;
+    }
+
+    public static void flushDescription(Consumer<Component> tooltip) {
+        Holder<Enchantment> enchantment = pendingDescription;
+        pendingDescription = null;
+        if (enchantment == null || !(enchantment.value().description().getContents() instanceof TranslatableContents name)) return;
+        if (!name.getKey().startsWith("enchantment." + com.craisinlord.fightclub.FightClub.MOD_ID + ".")
+                && !name.getKey().equals("enchantment.minecraft.sweeping_edge")) return;
+        if (enchantDescriptions == null) enchantDescriptions = CombatPlatform.isModLoaded("enchdesc");
+        String key = name.getKey() + ".desc";
+        if (enchantDescriptions || !Language.getInstance().has(key)) return;
+        tooltip.accept(Component.literal(" ").append(Component.translatable(key)).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     public static String kindOf(ItemStack stack) {
@@ -90,6 +112,7 @@ public final class CombatTooltips {
         boolean shield = "shield".equals(kind);
         if (spec.attackStyle() == WeaponSpec.AttackStyle.THRUST && spec.penetrationCount() > 0
                 && on(com.craisinlord.fightclub.CombatConfig.PENETRATION)) lines.add(stat("pierce", spec.penetrationCount()));
+        if ("trident".equals(kind)) lines.add(stat("tide", number(CombatEnchantments.TIDE_BONUS)));
         if (spec.blocking() && !shield && on(com.craisinlord.fightclub.CombatConfig.SWORD_BLOCKING)) {
             lines.add(stat("block", Math.round((1.0F - spec.blockingDamageMultiplier()) * 100.0F)));
         }

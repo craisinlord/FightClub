@@ -1,0 +1,10 @@
+{
+  "weapon": "spear",
+  "material": "steeleaf",
+  "items": [
+    "integrated_simply_swords:knavesneeds/twilight_forest/steeleaf/spear"
+  ],
+  "replaces": [
+    "twilightforest/steeleaf"
+  ]
+}

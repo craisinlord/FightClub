@@ -1,0 +1,18 @@
+{
+  "weapon": "longsword",
+  "material": "dragonbone_lightning",
+  "items": [
+    "integrated_simply_swords:iceandfire/dragonbone_lightning/longsword",
+    "integrated_simply_swords:iceandfire/dragonbone_lightning/claymore",
+    "integrated_simply_swords:iceandfire/dragonbone_lightning/twinblade",
+    "integrated_simply_swords:iceandfire/dragonbone_lightning/katana",
+    "integrated_simply_swords:iceandfire/dragonbone_lightning/glaive",
+    "integrated_simply_swords:iceandfire/dragonbone_lightning/halberd",
+    "integrated_simply_swords:iceandfire/dragonbone_lightning/greataxe",
+    "integrated_simply_swords:iceandfire/dragonbone_lightning/greathammer",
+    "integrated_simply_swords:iceandfire/dragonbone_lightning/scythe"
+  ],
+  "replaces": [
+    "iceandfire/dragonbone_lightning"
+  ]
+}

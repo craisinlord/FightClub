@@ -57,7 +57,8 @@ public final class DevCompatTest {
             case "farmersdelight" -> new String[]{"flint_knife", "iron_knife", "golden_knife", "diamond_knife", "netherite_knife"};
             case "simplyswords" -> new String[]{"iron_sai", "diamond_sai", "iron_spear", "diamond_spear", "iron_longsword",
                     "iron_claymore", "iron_twinblade", "iron_katana", "iron_glaive", "iron_halberd", "iron_cutlass", "iron_rapier",
-                    "iron_scythe", "iron_warglaive"};
+                    "iron_scythe", "iron_warglaive", "iron_greataxe", "iron_greathammer", "runic_sai", "runic_spear",
+                    "runic_longsword", "runic_claymore", "runic_cutlass", "runic_warglaive"};
             default -> new String[]{"iron_dagger", "diamond_dagger", "iron_spear", "diamond_spear", "iron_pike", "iron_longsword",
                     "iron_greatsword", "iron_katana", "iron_glaive", "iron_halberd", "iron_quarterstaff", "iron_saber",
                     "iron_rapier", "iron_parrying_dagger", "iron_scythe", "iron_battleaxe"};
@@ -121,10 +122,56 @@ public final class DevCompatTest {
             for (String c : new String[]{"gamerule doDaylightCycle false", "gamerule doMobSpawning false", "time set 6000",
                     "gamerule sendCommandFeedback false", "kill @e[type=!minecraft:player]"}) run(server, c);
         }));
-        STEPS.put(t += 2, () -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1600, 900));
+        if (!ns.equals("mysticalagriculture")) STEPS.put(t += 2, () -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1600, 900));
         if (ns.equals("fight_club")) {
             STEPS.put(t += 5, DevCompatTest::reportInHandModels);
             for (String path : new String[]{"iron_spear", "generic/silver/spear", "oreganized/electrum/spear"}) {
+                t = visualTest(mc, server, t + 10, path);
+            }
+            STEPS.put(t + 20, () -> {
+                log("DONE");
+                mc.stop();
+            });
+            return;
+        }
+        if (ns.equals("mysticalagriculture")) {
+            STEPS.put(t += 5, () -> onServer(server, () -> reportMystical(server)));
+            STEPS.put(t += 5, DevCompatTest::reportMysticalTooltips);
+            STEPS.put(t += 5, () -> onServer(server, () -> arena(server, "fight_club:mysticalagriculture/supremium/longsword")));
+            STEPS.put(t += 10, () -> onServer(server, () -> log("ma strength plain: attackDamage={}", player(server).getAttributeValue(Attributes.ATTACK_DAMAGE))));
+            STEPS.put(t += 2, () -> onServer(server, () -> player(server).setItemInHand(InteractionHand.MAIN_HAND,
+                    augmented("fight_club:mysticalagriculture/supremium/longsword", "strength_i"))));
+            STEPS.put(t += 10, () -> onServer(server, () -> {
+                ServerPlayer player = player(server);
+                ItemStack held = player.getMainHandItem();
+                List<String> mods = new java.util.ArrayList<>();
+                held.forEachModifier(net.minecraft.world.entity.EquipmentSlot.MAINHAND, (attribute, modifier) -> mods.add(attribute.getRegisteredName() + "=" + modifier.amount() + "@" + modifier.id()));
+                log("ma strength augmented: attackDamage={} augments={} mods={} components={}", player.getAttributeValue(Attributes.ATTACK_DAMAGE),
+                        augments(held), mods, held.getComponentsPatch());
+            }));
+            t = aoeTest(server, t + 10, "plain", ItemStack::copy);
+            t = aoeTest(server, t + 10, "attack_aoe_i", stack -> augmented(stack, "attack_aoe_i"));
+            STEPS.put(t += 5, DevCompatTest::reportInHandModels);
+            STEPS.put(t + 20, () -> {
+                log("DONE");
+                mc.stop();
+            });
+            return;
+        }
+        if (ns.equals("addons")) {
+            STEPS.put(t += 5, () -> onServer(server, () -> reportAddons(server)));
+            for (String path : new String[]{"fight_club:deep_aether/skyjade/longsword", "fight_club:deep_aether/stratus/dagger",
+                    "integrated_simply_swords:knavesneeds/deeperdarker/warden/claymore", "integrated_simply_swords:knavesneeds/deeperdarker/warden/sai",
+                    "integrated_simply_swords:knavesneeds/deeperdarker/warden/spear", "integrated_simply_swords:knavesneeds/deeperdarker/warden/cutlass",
+                    "integrated_simply_swords:knavesneeds/deeperdarker/warden/greathammer", "integrated_simply_swords:silver/longsword"}) {
+                STEPS.put(t += 4, () -> onServer(server, () -> arena(server, path)));
+                STEPS.put(t += 4, () -> onServer(server, () -> reportMapping(server, path)));
+            }
+            t = pounceTest(server, t + 10, "fight_club:deep_aether/skyjade/dagger");
+            t = spinTest(mc, server, t + 10, "fight_club:deep_aether/stratus/longsword");
+            t = spinTest(mc, server, t + 10, "integrated_simply_swords:knavesneeds/deeperdarker/warden/claymore");
+            for (String path : new String[]{"fight_club:deep_aether/skyjade/longsword", "fight_club:deep_aether/stratus/spear",
+                    "fight_club:deep_aether/skyjade/dagger", "integrated_simply_swords:knavesneeds/deeperdarker/warden/claymore"}) {
                 t = visualTest(mc, server, t + 10, path);
             }
             STEPS.put(t + 20, () -> {
@@ -304,7 +351,7 @@ public final class DevCompatTest {
     }
 
     private static int visualTest(Minecraft mc, MinecraftServer server, int t, String path) {
-        String name = ns + "_" + path.replace('/', '_');
+        String name = ns + "_" + path.replace('/', '_').replace(':', '_');
         STEPS.put(t, () -> onServer(server, () -> {
             run(server, "kill @e[type=!minecraft:player]");
             run(server, "fill -3 -60 7 4 -56 7 minecraft:oak_planks");
@@ -371,8 +418,118 @@ public final class DevCompatTest {
         if (entity != null) entity.discard();
     }
 
+    private static void reportAddons(MinecraftServer server) {
+        int total = 0, mapped = 0;
+        List<String> unmapped = new java.util.ArrayList<>();
+        for (ResourceLocation id : BuiltInRegistries.ITEM.keySet()) {
+            if (!id.getNamespace().equals("integrated_simply_swords")) continue;
+            total++;
+            if (ExternalWeapons.get(BuiltInRegistries.ITEM.get(id)) != null) mapped++;
+            else unmapped.add(id.getPath());
+        }
+        log("iss items: total={} mapped={} unmapped={}", total, mapped, unmapped);
+        for (String material : new String[]{"deep_aether/skyjade", "deep_aether/stratus", "deeperdarker/warden", "deeperdarker/resonarium"}) {
+            StringBuilder line = new StringBuilder();
+            for (String weapon : new String[]{"longsword", "spear", "dagger"}) {
+                ResourceLocation id = ResourceLocation.fromNamespaceAndPath("fight_club", material + "/" + weapon);
+                if (!BuiltInRegistries.ITEM.containsKey(id)) {
+                    line.append(weapon).append("=missing ");
+                    continue;
+                }
+                Item item = BuiltInRegistries.ITEM.get(id);
+                line.append(weapon).append('=').append(ExternalWeapons.isReplaced(item) ? "hidden" : "shown")
+                        .append(server.getRecipeManager().byKey(id).isPresent() ? "+recipe " : "-recipe ");
+            }
+            log("compat {}: {}", material, line.toString().trim());
+        }
+    }
+
+    private static final String[] MYSTICAL = {"inferium", "prudentium", "tertium", "imperium", "supremium", "awakened_supremium"};
+
+    private static void reportMystical(MinecraftServer server) {
+        for (String material : MYSTICAL) {
+            for (String weapon : new String[]{"longsword", "spear", "dagger"}) {
+                ResourceLocation id = ResourceLocation.fromNamespaceAndPath("fight_club", "mysticalagriculture/" + material + "/" + weapon);
+                if (!BuiltInRegistries.ITEM.containsKey(id)) {
+                    log("ma {}: MISSING", id.getPath());
+                    continue;
+                }
+                ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(id));
+                boolean tinkerable = java.util.Arrays.stream(stack.getItem().getClass().getInterfaces())
+                        .anyMatch(c -> c.getSimpleName().equals("ITinkerable"));
+                log("ma {}: class={} tinkerable={} recipe={} unbreakable={} maxDamage={} stackDamage={} spec={}", id.getPath(),
+                        stack.getItem().getClass().getSimpleName(), tinkerable, server.getRecipeManager().byKey(id).isPresent(),
+                        stack.has(net.minecraft.core.component.DataComponents.UNBREAKABLE), stack.getMaxDamage(),
+                        CombatWeapons.stackAttackDamage(stack), CombatTooltips.specFor(stack) != null);
+            }
+        }
+    }
+
+    private static void reportMysticalTooltips() {
+        Minecraft mc = Minecraft.getInstance();
+        for (ItemStack stack : new ItemStack[]{stack("fight_club:mysticalagriculture/inferium/longsword"),
+                augmented("fight_club:mysticalagriculture/awakened_supremium/dagger", "strength_i")}) {
+            List<String> lines = stack.getTooltipLines(Item.TooltipContext.of(mc.level), mc.player, net.minecraft.world.item.TooltipFlag.NORMAL)
+                    .stream().map(net.minecraft.network.chat.Component::getString).toList();
+            log("ma tooltip {}: {}", BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath(), lines);
+        }
+    }
+
+    private static int aoeTest(MinecraftServer server, int t, String label, java.util.function.UnaryOperator<ItemStack> prepare) {
+        String key = "aoe " + label, side = "aoe side " + label;
+        STEPS.put(t, () -> onServer(server, () -> {
+            ServerPlayer player = arena(server, "fight_club:mysticalagriculture/supremium/dagger");
+            player.setItemInHand(InteractionHand.MAIN_HAND, prepare.apply(player.getMainHandItem()));
+            target(key, dummy(player, 2.0));
+            Zombie extra = dummy(player, 2.0);
+            extra.moveTo(player.getX() + 1.6, player.getY(), player.getZ() + 2.0, 180.0F, 0.0F);
+            target(side, extra);
+        }));
+        STEPS.put(t + 40, () -> onServer(server, () -> {
+            ServerPlayer player = player(server);
+            log("{}: before attack augments={} cooldown={} strength={}", key, augments(player.getMainHandItem()),
+                    player.getCooldowns().isOnCooldown(player.getMainHandItem().getItem()), player.getAttackStrengthScale(0.5f));
+            player.attack(player.serverLevel().getEntity(TARGETS.get(key)));
+        }));
+        STEPS.put(t + 50, () -> onServer(server, () -> {
+            ServerPlayer player = player(server);
+            Entity extra = player.serverLevel().getEntity(TARGETS.get(side));
+            log("{}: side dummy damage={}", key, HEALTH.get(side) - (extra instanceof LivingEntity living ? living.getHealth() : -1f));
+            if (extra != null) extra.discard();
+            report(server, key);
+        }));
+        return t + 51;
+    }
+
+    private static Object augments(ItemStack stack) {
+        try {
+            return Class.forName("com.blakebr0.mysticalagriculture.api.util.AugmentUtils").getMethod("getAugments", ItemStack.class).invoke(null, stack);
+        } catch (ReflectiveOperationException e) {
+            return e.toString();
+        }
+    }
+
+    private static ItemStack augmented(String path, String augment) {
+        return augmented(stack(path), augment);
+    }
+
+    private static ItemStack augmented(ItemStack source, String augment) {
+        ItemStack stack = source.copy();
+        try {
+            Object registry = Class.forName("com.blakebr0.mysticalagriculture.api.MysticalAgricultureAPI").getMethod("getAugmentRegistry").invoke(null);
+            Object value = registry.getClass().getMethod("getAugmentById", ResourceLocation.class)
+                    .invoke(registry, ResourceLocation.fromNamespaceAndPath("mysticalagriculture", augment));
+            Class<?> type = Class.forName("com.blakebr0.mysticalagriculture.api.tinkering.Augment");
+            Class.forName("com.blakebr0.mysticalagriculture.api.util.AugmentUtils").getMethod("addAugment", ItemStack.class, type, int.class)
+                    .invoke(null, stack, value, 0);
+        } catch (ReflectiveOperationException e) {
+            log("augment {} FAILED: {}", augment, e.toString());
+        }
+        return stack;
+    }
+
     private static ItemStack stack(String path) {
-        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath(ns, path))
+        return BuiltInRegistries.ITEM.getOptional(path.contains(":") ? ResourceLocation.parse(path) : ResourceLocation.fromNamespaceAndPath(ns, path))
                 .map(ItemStack::new).orElse(ItemStack.EMPTY);
     }
 

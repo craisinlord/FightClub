@@ -1,0 +1,18 @@
+{
+  "weapon": "longsword",
+  "material": "froststeel",
+  "items": [
+    "integrated_simply_swords:knavesneeds/undergarden/froststeel/longsword",
+    "integrated_simply_swords:knavesneeds/undergarden/froststeel/claymore",
+    "integrated_simply_swords:knavesneeds/undergarden/froststeel/twinblade",
+    "integrated_simply_swords:knavesneeds/undergarden/froststeel/katana",
+    "integrated_simply_swords:knavesneeds/undergarden/froststeel/glaive",
+    "integrated_simply_swords:knavesneeds/undergarden/froststeel/halberd",
+    "integrated_simply_swords:knavesneeds/undergarden/froststeel/greataxe",
+    "integrated_simply_swords:knavesneeds/undergarden/froststeel/greathammer",
+    "integrated_simply_swords:knavesneeds/undergarden/froststeel/scythe"
+  ],
+  "replaces": [
+    "undergarden/froststeel"
+  ]
+}

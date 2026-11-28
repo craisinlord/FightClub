@@ -1,0 +1,18 @@
+{
+  "weapon": "longsword",
+  "material": "fiery",
+  "items": [
+    "integrated_simply_swords:knavesneeds/twilight_forest/fiery/longsword",
+    "integrated_simply_swords:knavesneeds/twilight_forest/fiery/claymore",
+    "integrated_simply_swords:knavesneeds/twilight_forest/fiery/twinblade",
+    "integrated_simply_swords:knavesneeds/twilight_forest/fiery/katana",
+    "integrated_simply_swords:knavesneeds/twilight_forest/fiery/glaive",
+    "integrated_simply_swords:knavesneeds/twilight_forest/fiery/halberd",
+    "integrated_simply_swords:knavesneeds/twilight_forest/fiery/greataxe",
+    "integrated_simply_swords:knavesneeds/twilight_forest/fiery/greathammer",
+    "integrated_simply_swords:knavesneeds/twilight_forest/fiery/scythe"
+  ],
+  "replaces": [
+    "twilightforest/fiery"
+  ]
+}

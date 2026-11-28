@@ -1,0 +1,10 @@
+{
+  "weapon": "dagger",
+  "material": "dragonbone_fire",
+  "items": [
+    "integrated_simply_swords:iceandfire/dragonbone_fire/sai"
+  ],
+  "replaces": [
+    "iceandfire/dragonbone_fire"
+  ]
+}

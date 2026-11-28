@@ -1,0 +1,10 @@
+{
+  "weapon": "dagger",
+  "material": "forgotten",
+  "items": [
+    "integrated_simply_swords:knavesneeds/undergarden/forgotten/sai"
+  ],
+  "replaces": [
+    "undergarden/forgotten"
+  ]
+}

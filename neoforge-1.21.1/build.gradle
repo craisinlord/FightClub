@@ -31,7 +31,14 @@ sourceSets {
 }
 
 neoForge {
-    version = neoforge_version_1_21_1
+    if ((findProperty('dev_deep_aether') ?: 'false').toString().toBoolean()) {
+        enable {
+            version = neoforge_version_1_21_1
+            disableRecompilation = true
+        }
+    } else {
+        version = neoforge_version_1_21_1
+    }
     mods {
         create(mod_id) {
             sourceSet sourceSets.main
@@ -59,6 +66,8 @@ dependencies {
 
     compileOnly "maven.modrinth:better-combat:${better_combat_version_1_21_1}-neoforge"
     compileOnly "mezz.jei:jei-1.21.1-common-api:${jei_version_1_21_1}"
+    compileOnly "maven.modrinth:mystical-agriculture:${mystical_agriculture_version_1_21_1}"
+    compileOnly "maven.modrinth:cucumber:${cucumber_version_1_21_1}"
     if ((findProperty('dev_jei') ?: 'false').toString().toBoolean()) {
         runtimeOnly "mezz.jei:jei-1.21.1-neoforge:${jei_version_1_21_1}"
     }
@@ -79,6 +88,19 @@ dependencies {
         runtimeOnly "maven.modrinth:simply-tooltips:${simply_tooltips_version_1_21_1}"
         runtimeOnly "maven.modrinth:kotlin-for-forge:${kotlin_for_forge_version_1_21_1}"
     }
+    if ((findProperty('dev_deep_aether') ?: 'false').toString().toBoolean()) {
+        runtimeOnly "maven.modrinth:aether:${aether_version_1_21_1}"
+        runtimeOnly "maven.modrinth:deep-aether:${deep_aether_version_1_21_1}"
+        runtimeOnly "maven.modrinth:terrablender:${terrablender_version_1_21_1}"
+        runtimeOnly "maven.modrinth:owo-lib:${owo_lib_version_1_21_1}"
+    }
+    if ((findProperty('dev_integrated_simply_swords') ?: 'false').toString().toBoolean()) {
+        runtimeOnly "maven.modrinth:integrated-simply-swords:${integrated_simply_swords_version_1_21_1}"
+        runtimeOnly "maven.modrinth:cloth-config:${cloth_config_version_1_21_1}+neoforge"
+    }
+    if ((findProperty('dev_deeper_darker') ?: 'false').toString().toBoolean()) {
+        runtimeOnly "maven.modrinth:deeperdarker:${deeper_darker_version_1_21_1}"
+    }
     if ((findProperty('dev_spartan') ?: 'false').toString().toBoolean()) {
         runtimeOnly "maven.modrinth:spartan-weaponry-reborn:${spartan_reborn_version_1_21_1}"
     }
@@ -98,6 +120,10 @@ dependencies {
     if ((findProperty('dev_emf') ?: 'false').toString().toBoolean()) {
         runtimeOnly "maven.modrinth:entity-model-features:3.3.12-neoforge-1.21"
         runtimeOnly "maven.modrinth:entitytexturefeatures:7.2.7-neoforge-1.21"
+    }
+    if ((findProperty('dev_mystical_agriculture') ?: 'false').toString().toBoolean()) {
+        runtimeOnly "maven.modrinth:mystical-agriculture:${mystical_agriculture_version_1_21_1}"
+        runtimeOnly "maven.modrinth:cucumber:${cucumber_version_1_21_1}"
     }
     if ((findProperty('dev_oreganized') ?: 'false').toString().toBoolean()) {
         runtimeOnly "maven.modrinth:oreganized:${oreganized_version_1_21_1}"

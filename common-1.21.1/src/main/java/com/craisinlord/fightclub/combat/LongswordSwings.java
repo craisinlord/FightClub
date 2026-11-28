@@ -25,12 +25,14 @@ public final class LongswordSwings {
         final ItemStack stack;
         final float base;
         final boolean rightToLeft;
-        final long start;
+        long start;
         final Entity direct;
         final int ticker;
         final boolean punch;
         final Set<Integer> hit = new HashSet<>();
         boolean directDone, landed, spin;
+        int spinsLeft;
+        float spinScale = 1.0f;
         float covered = -LATE_WINDOW;
 
         Swing(ItemStack stack, float base, boolean rightToLeft, long start, Entity direct, int ticker, boolean punch) {
@@ -62,10 +64,11 @@ public final class LongswordSwings {
         return true;
     }
 
-    public static void startSpin(Player player, ItemStack stack) {
+    public static void startSpin(Player player, ItemStack stack, int extraSpins) {
         if (!(player.level() instanceof ServerLevel level)) return;
         Swing swing = new Swing(stack, 0.0f, player.getMainArm() == HumanoidArm.RIGHT, level.getGameTime(), null, 0, false);
         swing.spin = true;
+        swing.spinsLeft = extraSpins;
         SWINGS.put(player.getUUID(), swing);
     }
 
@@ -134,13 +137,22 @@ public final class LongswordSwings {
             if (trail < 0.0f || lead > 1.0f || lead > progress || trail < swing.covered - LATE_WINDOW) continue;
             swing.hit.add(target.getId());
             if (swing.spin) {
-                LongswordSpin.spinHit(player, swing.stack, target);
+                LongswordSpin.spinHit(player, swing.stack, target, swing.spinScale);
                 landed(player, swing);
             } else if (LongswordSpin.arcHit(player, swing.stack, target, swing.base)) {
                 landed(player, swing);
             }
         }
         swing.covered = progress;
+        if (progress >= 1.0f && swing.spin && swing.spinsLeft > 0) {
+            swing.spinsLeft--;
+            swing.spinScale = CombatEnchantments.CYCLONE_EXTRA_DAMAGE;
+            swing.start = level.getGameTime();
+            swing.covered = -LATE_WINDOW;
+            swing.hit.clear();
+            LongswordSpin.spinEffects(player, level);
+            return;
+        }
         if (progress >= 1.0f && (swing.direct == null || swing.directDone)) SWINGS.remove(player.getUUID());
     }
 

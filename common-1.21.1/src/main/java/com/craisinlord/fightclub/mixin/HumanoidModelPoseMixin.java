@@ -32,6 +32,7 @@ public abstract class HumanoidModelPoseMixin {
         if (entity instanceof Player player) {
             HumanoidModel<?> model = (HumanoidModel<?>) (Object) this;
             float[] before = EmfCompat.isLoaded() ? EmfCompat.snapshot(model) : null;
+            CombatThirdPerson.throwPose(model, player, limbSwing, limbSwingAmount);
             CombatThirdPerson.apply(model, player, limbSwing, limbSwingAmount, ageInTicks);
             if (before != null) EmfCompat.update(player, model, stabbed || EmfCompat.changed(before, model));
         }

@@ -1,0 +1,10 @@
+{
+  "weapon": "spear",
+  "material": "dark_metal",
+  "items": [
+    "integrated_simply_swords:born_in_chaos/dark_metal/spear"
+  ],
+  "replaces": [
+    "born_in_chaos/dark_metal"
+  ]
+}

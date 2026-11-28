@@ -14,6 +14,7 @@ public abstract class PlayerCritMixin {
     @Inject(method = "canCriticalAttack", at = @At("HEAD"), cancellable = true)
     private void fightClub$chargeOnlyCrits(Entity target, CallbackInfoReturnable<Boolean> cir) {
         if (CombatVanillaRules.suppressesCrits((Player) (Object) this)) cir.setReturnValue(false);
+        else if (com.craisinlord.fightclub.combat.CombatEnchantments.riposteReady((Player) (Object) this)) cir.setReturnValue(true);
     }
 
     @ModifyArg(method = "stabAttack", at = @At(value = "INVOKE",

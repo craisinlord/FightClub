@@ -1,0 +1,18 @@
+{
+  "weapon": "longsword",
+  "material": "steeleaf",
+  "items": [
+    "integrated_simply_swords:knavesneeds/twilight_forest/steeleaf/longsword",
+    "integrated_simply_swords:knavesneeds/twilight_forest/steeleaf/claymore",
+    "integrated_simply_swords:knavesneeds/twilight_forest/steeleaf/twinblade",
+    "integrated_simply_swords:knavesneeds/twilight_forest/steeleaf/katana",
+    "integrated_simply_swords:knavesneeds/twilight_forest/steeleaf/glaive",
+    "integrated_simply_swords:knavesneeds/twilight_forest/steeleaf/halberd",
+    "integrated_simply_swords:knavesneeds/twilight_forest/steeleaf/greataxe",
+    "integrated_simply_swords:knavesneeds/twilight_forest/steeleaf/greathammer",
+    "integrated_simply_swords:knavesneeds/twilight_forest/steeleaf/scythe"
+  ],
+  "replaces": [
+    "twilightforest/steeleaf"
+  ]
+}

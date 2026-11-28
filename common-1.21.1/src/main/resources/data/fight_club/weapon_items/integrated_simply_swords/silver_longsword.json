@@ -1,0 +1,18 @@
+{
+  "weapon": "longsword",
+  "material": "silver",
+  "items": [
+    "integrated_simply_swords:*silver/longsword",
+    "integrated_simply_swords:*silver/claymore",
+    "integrated_simply_swords:*silver/twinblade",
+    "integrated_simply_swords:*silver/katana",
+    "integrated_simply_swords:*silver/glaive",
+    "integrated_simply_swords:*silver/halberd",
+    "integrated_simply_swords:*silver/greataxe",
+    "integrated_simply_swords:*silver/greathammer",
+    "integrated_simply_swords:*silver/scythe"
+  ],
+  "replaces": [
+    "generic/silver"
+  ]
+}

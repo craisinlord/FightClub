@@ -1,0 +1,10 @@
+{
+  "weapon": "dagger",
+  "material": "froststeel",
+  "items": [
+    "integrated_simply_swords:knavesneeds/undergarden/froststeel/sai"
+  ],
+  "replaces": [
+    "undergarden/froststeel"
+  ]
+}

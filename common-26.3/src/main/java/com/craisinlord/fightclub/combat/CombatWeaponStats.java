@@ -42,7 +42,8 @@ public final class CombatWeaponStats {
         COLLECTING.set(true);
         try {
             stack.forEachModifier(net.minecraft.world.entity.EquipmentSlot.MAINHAND, (attribute, modifier) -> {
-                if (attribute.is(Attributes.ENTITY_INTERACTION_RANGE) && modifier.operation() == AttributeModifier.Operation.ADD_VALUE) {
+                if (attribute.is(Attributes.ENTITY_INTERACTION_RANGE) && modifier.operation() == AttributeModifier.Operation.ADD_VALUE
+                        && !modifier.id().getPath().startsWith("enchantment.")) {
                     reach[0] += modifier.amount();
                 }
             });

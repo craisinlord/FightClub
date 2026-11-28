@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:any_mods_loaded",
+      "values": [
+        "deep_aether"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "deep_aether"
+    }
+  ],
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "deep_aether:stratus_smithing_template"
+  },
+  "base": {
+    "item": "fight_club:aether/gravitite/dagger"
+  },
+  "addition": {
+    "item": "deep_aether:stratus_ingot"
+  },
+  "result": {
+    "id": "fight_club:deep_aether/stratus/dagger",
+    "count": 1
+  }
+}

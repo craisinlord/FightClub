@@ -170,7 +170,7 @@
       "item": [10.0, 60.0, 50.0]
     },
     "spear_lowered":  { "main_arm": [-20.0, 5.0, 0.0],   "off_arm": [-45.0, 35.0, 0.0] },
-    "trident_lowered": { "main_arm": [-5.0, 5.0, 0.0],   "off_arm": [-45.0, 35.0, 0.0] },
+    "trident_lowered": { "main_arm": [-45.0, 5.0, 0.0] },
     "dagger_charge":  { "main_arm": [55.0, 25.0, 20.0] },
     "dagger_pounce":  { "main_arm": [-90.0, -5.0, 0.0], "follow_head": 0.9 },
     "dagger_throw":   { "main_arm": [-155.0, 0.0, 0.0] },

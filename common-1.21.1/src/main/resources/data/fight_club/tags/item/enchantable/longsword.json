@@ -1,0 +1,32 @@
+{
+  "values": [
+    {
+      "id": "fight_club:wood_longsword",
+      "required": false
+    },
+    {
+      "id": "fight_club:stone_longsword",
+      "required": false
+    },
+    {
+      "id": "fight_club:copper_longsword",
+      "required": false
+    },
+    {
+      "id": "fight_club:iron_longsword",
+      "required": false
+    },
+    {
+      "id": "fight_club:gold_longsword",
+      "required": false
+    },
+    {
+      "id": "fight_club:diamond_longsword",
+      "required": false
+    },
+    {
+      "id": "fight_club:netherite_longsword",
+      "required": false
+    }
+  ]
+}

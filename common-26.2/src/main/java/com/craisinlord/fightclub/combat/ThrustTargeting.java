@@ -14,7 +14,7 @@ public final class ThrustTargeting {
     public static List<LivingEntity> find(Player attacker, LivingEntity primary, WeaponSpec spec) {
         Vec3 origin = attacker.getEyePosition();
         Vec3 direction = attacker.getLookAngle().normalize();
-        double reach = spec.reach();
+        double reach = spec.reach() + CombatEnchantments.reachBonus(attacker.getMainHandItem());
         AABB search = attacker.getBoundingBox().expandTowards(direction.scale(reach)).inflate(spec.thrustWidth(), 1.0, spec.thrustWidth());
 
         return attacker.level().getEntitiesOfClass(LivingEntity.class, search, target -> {

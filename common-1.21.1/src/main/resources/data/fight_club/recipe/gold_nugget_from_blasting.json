@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.1,
+  "group": "gold_nugget",
+  "ingredient": {
+    "tag": "fight_club:smelts_to_gold_nugget"
+  },
+  "result": {
+    "id": "minecraft:gold_nugget"
+  }
+}

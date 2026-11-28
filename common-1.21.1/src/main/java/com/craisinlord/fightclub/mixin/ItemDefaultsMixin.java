@@ -70,4 +70,9 @@ public abstract class ItemDefaultsMixin {
         if ((Object) this instanceof com.craisinlord.fightclub.combat.CombatWeaponItem) return;
         com.craisinlord.fightclub.combat.CombatTooltips.append(stack, tooltip::add);
     }
+
+    @Inject(method = "getEnchantmentValue", at = @At("HEAD"), cancellable = true)
+    private void fightClub$shieldEnchantability(CallbackInfoReturnable<Integer> cir) {
+        if ((Object) this instanceof net.minecraft.world.item.ShieldItem) cir.setReturnValue(com.craisinlord.fightclub.combat.CombatEnchantments.SHIELD_ENCHANTABILITY);
+    }
 }

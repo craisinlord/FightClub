@@ -21,5 +21,6 @@ public abstract class DevToolsTickMixin {
         com.craisinlord.fightclub.client.DevLongswordReachTest.tick(client);
         com.craisinlord.fightclub.client.DevLongswordFpShot.tick(client);
         com.craisinlord.fightclub.client.DevSmokeTest.tick(client);
+        com.craisinlord.fightclub.client.DevEnchantTest.tick(client);
     }
 }

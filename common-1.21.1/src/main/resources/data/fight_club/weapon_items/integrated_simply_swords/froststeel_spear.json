@@ -1,0 +1,10 @@
+{
+  "weapon": "spear",
+  "material": "froststeel",
+  "items": [
+    "integrated_simply_swords:knavesneeds/undergarden/froststeel/spear"
+  ],
+  "replaces": [
+    "undergarden/froststeel"
+  ]
+}

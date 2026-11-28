@@ -1,0 +1,10 @@
+{
+  "weapon": "spear",
+  "material": "cloggrum",
+  "items": [
+    "integrated_simply_swords:knavesneeds/undergarden/cloggrum/spear"
+  ],
+  "replaces": [
+    "undergarden/cloggrum"
+  ]
+}

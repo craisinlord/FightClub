@@ -81,7 +81,8 @@ public final class ExternalWeapons {
                 boolean installed = false;
                 for (JsonElement element : json.getAsJsonArray("items")) {
                     String id = element.getAsString();
-                    if (!id.startsWith("#") && BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(id))) installed = true;
+                    if (id.startsWith("#")) continue;
+                    if (id.contains("*") ? !matching(id).isEmpty() : BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(id))) installed = true;
                 }
                 if (!installed) continue;
                 List<String> materials = new ArrayList<>();
@@ -89,7 +90,8 @@ public final class ExternalWeapons {
                 if (replaces.isJsonPrimitive() && replaces.getAsString().equals("all")) materials.addAll(TIER_MATERIALS);
                 else for (JsonElement element : replaces.getAsJsonArray()) materials.add(element.getAsString());
                 for (String material : materials) {
-                    BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("fight_club", material + "_" + weapon))
+                    BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("fight_club",
+                                    material.contains("/") ? material + "/" + weapon : material + "_" + weapon))
                             .filter(item -> item instanceof CombatWeaponItem).ifPresent(replaced::add);
                 }
             } catch (RuntimeException exception) {
@@ -97,6 +99,16 @@ public final class ExternalWeapons {
             }
         }
         return Set.copyOf(replaced);
+    }
+
+    private static List<Item> matching(String pattern) {
+        java.util.regex.Pattern regex = java.util.regex.Pattern.compile(java.util.Arrays.stream(pattern.split(java.util.regex.Pattern.quote("*"), -1))
+                .map(java.util.regex.Pattern::quote).collect(java.util.stream.Collectors.joining(".*")));
+        List<Item> matches = new ArrayList<>();
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (regex.matcher(BuiltInRegistries.ITEM.getKey(item).toString()).matches()) matches.add(item);
+        }
+        return matches;
     }
 
     public static Map<String, String> readRaw(ResourceManager manager) {
@@ -121,6 +133,7 @@ public final class ExternalWeapons {
         List<Map.Entry<TagKey<Item>, Entry>> tags = new ArrayList<>();
         Map<String, String> valid = new HashMap<>();
         Map<String, WeaponSpec> mapped = new HashMap<>();
+        List<Map.Entry<String, Entry>> patterns = new ArrayList<>();
         for (String file : new java.util.TreeSet<>(raw.keySet())) {
             try {
                 JsonObject json = JsonParser.parseString(raw.get(file)).getAsJsonObject();
@@ -152,6 +165,10 @@ public final class ExternalWeapons {
                         tags.add(Map.entry(TagKey.create(Registries.ITEM, ResourceLocation.parse(id.substring(1))), entry));
                         continue;
                     }
+                    if (id.contains("*")) {
+                        patterns.add(Map.entry(id, entry));
+                        continue;
+                    }
                     ResourceLocation itemId = ResourceLocation.parse(id);
                     BuiltInRegistries.ITEM.getOptional(itemId).ifPresentOrElse(item -> {
                         if (!(item instanceof CombatWeaponItem)) items.put(item, entry);
@@ -160,6 +177,11 @@ public final class ExternalWeapons {
                 valid.put(file, raw.get(file));
             } catch (RuntimeException exception) {
                 LOGGER.error("Ignoring invalid weapon item file {}: {}", file, exception.getMessage());
+            }
+        }
+        for (Map.Entry<String, Entry> pattern : patterns) {
+            for (Item item : matching(pattern.getKey())) {
+                if (!(item instanceof CombatWeaponItem)) items.putIfAbsent(item, pattern.getValue());
             }
         }
         WeaponSpecs.replaceMapped(mapped);

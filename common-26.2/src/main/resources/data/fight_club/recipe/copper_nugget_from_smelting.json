@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "experience": 0.1,
+  "ingredient": [
+    "fight_club:copper_longsword",
+    "fight_club:copper_dagger"
+  ],
+  "result": {
+    "id": "minecraft:copper_nugget"
+  }
+}

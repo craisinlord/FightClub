@@ -1,0 +1,18 @@
+{
+  "weapon": "longsword",
+  "material": "dragonbone_ice",
+  "items": [
+    "integrated_simply_swords:iceandfire/dragonbone_ice/longsword",
+    "integrated_simply_swords:iceandfire/dragonbone_ice/claymore",
+    "integrated_simply_swords:iceandfire/dragonbone_ice/twinblade",
+    "integrated_simply_swords:iceandfire/dragonbone_ice/katana",
+    "integrated_simply_swords:iceandfire/dragonbone_ice/glaive",
+    "integrated_simply_swords:iceandfire/dragonbone_ice/halberd",
+    "integrated_simply_swords:iceandfire/dragonbone_ice/greataxe",
+    "integrated_simply_swords:iceandfire/dragonbone_ice/greathammer",
+    "integrated_simply_swords:iceandfire/dragonbone_ice/scythe"
+  ],
+  "replaces": [
+    "iceandfire/dragonbone_ice"
+  ]
+}

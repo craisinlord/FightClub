@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "fight_club:gold_longsword",
+      "required": false
+    },
+    {
+      "id": "fight_club:gold_spear",
+      "required": false
+    },
+    {
+      "id": "fight_club:gold_dagger",
+      "required": false
+    }
+  ]
+}

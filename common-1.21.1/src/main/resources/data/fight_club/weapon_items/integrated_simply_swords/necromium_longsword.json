@@ -1,0 +1,18 @@
+{
+  "weapon": "longsword",
+  "material": "necromium",
+  "items": [
+    "integrated_simply_swords:caverns_and_chasms/necromium/longsword",
+    "integrated_simply_swords:caverns_and_chasms/necromium/claymore",
+    "integrated_simply_swords:caverns_and_chasms/necromium/twinblade",
+    "integrated_simply_swords:caverns_and_chasms/necromium/katana",
+    "integrated_simply_swords:caverns_and_chasms/necromium/glaive",
+    "integrated_simply_swords:caverns_and_chasms/necromium/halberd",
+    "integrated_simply_swords:caverns_and_chasms/necromium/greataxe",
+    "integrated_simply_swords:caverns_and_chasms/necromium/greathammer",
+    "integrated_simply_swords:caverns_and_chasms/necromium/scythe"
+  ],
+  "replaces": [
+    "caverns_and_chasms/necromium"
+  ]
+}

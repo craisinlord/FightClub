@@ -1,0 +1,18 @@
+{
+  "weapon": "longsword",
+  "material": "dark_metal",
+  "items": [
+    "integrated_simply_swords:born_in_chaos/dark_metal/longsword",
+    "integrated_simply_swords:born_in_chaos/dark_metal/claymore",
+    "integrated_simply_swords:born_in_chaos/dark_metal/twinblade",
+    "integrated_simply_swords:born_in_chaos/dark_metal/katana",
+    "integrated_simply_swords:born_in_chaos/dark_metal/glaive",
+    "integrated_simply_swords:born_in_chaos/dark_metal/halberd",
+    "integrated_simply_swords:born_in_chaos/dark_metal/greataxe",
+    "integrated_simply_swords:born_in_chaos/dark_metal/greathammer",
+    "integrated_simply_swords:born_in_chaos/dark_metal/scythe"
+  ],
+  "replaces": [
+    "born_in_chaos/dark_metal"
+  ]
+}

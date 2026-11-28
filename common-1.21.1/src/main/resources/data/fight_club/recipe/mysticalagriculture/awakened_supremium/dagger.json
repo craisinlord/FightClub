@@ -1,0 +1,56 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:any_mods_loaded",
+      "values": [
+        "mysticalagriculture"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mysticalagriculture"
+    }
+  ],
+  "type": "mysticalagriculture:awakening",
+  "transfer_components": true,
+  "essences": [
+    {
+      "id": "mysticalagriculture:air_essence",
+      "count": 40
+    },
+    {
+      "id": "mysticalagriculture:earth_essence",
+      "count": 40
+    },
+    {
+      "id": "mysticalagriculture:water_essence",
+      "count": 40
+    },
+    {
+      "id": "mysticalagriculture:fire_essence",
+      "count": 40
+    }
+  ],
+  "input": {
+    "item": "fight_club:mysticalagriculture/supremium/dagger"
+  },
+  "ingredients": [
+    {
+      "item": "mysticalagriculture:awakened_supremium_gemstone"
+    },
+    {
+      "item": "mysticalagriculture:awakened_supremium_ingot"
+    },
+    {
+      "item": "mysticalagriculture:awakened_supremium_gemstone"
+    },
+    {
+      "item": "mysticalagriculture:awakened_supremium_ingot"
+    }
+  ],
+  "result": {
+    "id": "fight_club:mysticalagriculture/awakened_supremium/dagger"
+  }
+}

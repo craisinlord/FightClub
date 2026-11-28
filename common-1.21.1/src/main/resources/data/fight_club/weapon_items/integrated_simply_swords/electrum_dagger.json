@@ -1,0 +1,10 @@
+{
+  "weapon": "dagger",
+  "material": "electrum",
+  "items": [
+    "integrated_simply_swords:oreganized/electrum/sai"
+  ],
+  "replaces": [
+    "oreganized/electrum"
+  ]
+}

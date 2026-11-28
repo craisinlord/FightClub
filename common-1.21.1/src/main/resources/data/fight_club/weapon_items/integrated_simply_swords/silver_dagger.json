@@ -1,0 +1,10 @@
+{
+  "weapon": "dagger",
+  "material": "silver",
+  "items": [
+    "integrated_simply_swords:*silver/sai"
+  ],
+  "replaces": [
+    "generic/silver"
+  ]
+}

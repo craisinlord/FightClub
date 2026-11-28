@@ -188,6 +188,7 @@ public final class CompatAbilities {
             case WARDEN -> properties.rarity(Rarity.RARE).fireResistant();
             case UTHERIUM -> properties.rarity(extendedRarity("UNDERGARDEN_UTHERIUM"));
             case FORGOTTEN -> properties.rarity(extendedRarity("UNDERGARDEN_FORGOTTEN"));
+            case SUPREMIUM, AWAKENED_SUPREMIUM -> properties.component(DataComponents.UNBREAKABLE, new net.minecraft.world.item.component.Unbreakable(true));
             default -> {}
         }
         return properties;

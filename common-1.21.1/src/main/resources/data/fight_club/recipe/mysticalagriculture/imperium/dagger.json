@@ -1,0 +1,37 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:any_mods_loaded",
+      "values": [
+        "mysticalagriculture"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mysticalagriculture"
+    }
+  ],
+  "type": "cucumber:shaped_transfer_damage",
+  "transfer_components": true,
+  "pattern": [
+    " G ",
+    "IWI",
+    " G "
+  ],
+  "key": {
+    "G": {
+      "item": "mysticalagriculture:imperium_gemstone"
+    },
+    "I": {
+      "item": "mysticalagriculture:imperium_ingot"
+    },
+    "W": {
+      "item": "fight_club:mysticalagriculture/tertium/dagger"
+    }
+  },
+  "result": {
+    "id": "fight_club:mysticalagriculture/imperium/dagger"
+  }
+}

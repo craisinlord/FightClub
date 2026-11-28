@@ -255,6 +255,7 @@ public final class CombatChargeState {
 
     public static void clear(Player player) {
         MaceHitStreak.reset(player);
+        CombatEnchantments.clear(player);
         DelayedAttacks.clear(player);
         LongswordSpin.clear(player);
         boolean wasPouncing = POUNCES.remove(player.getUUID()) != null;

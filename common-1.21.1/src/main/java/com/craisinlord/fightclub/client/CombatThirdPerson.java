@@ -115,6 +115,17 @@ public final class CombatThirdPerson {
         if (onHilt > 0.0F) holdHilt(main, off, player, view, partialTick, betterCombat, mirror, rightHanded, onHilt);
     }
 
+    public static void throwPose(HumanoidModel<?> model, Player player, float limbSwing, float limbSwingAmount) {
+        if (!player.isUsingItem()) return;
+        net.minecraft.world.item.ItemStack stack = player.getUseItem();
+        if (WeaponKind.of(stack) != WeaponKind.SPEAR || stack.getUseAnimation() != net.minecraft.world.item.UseAnim.SPEAR) return;
+        boolean right = (player.getUsedItemHand() == net.minecraft.world.InteractionHand.MAIN_HAND) == (player.getMainArm() == HumanoidArm.RIGHT);
+        ModelPart arm = right ? model.rightArm : model.leftArm;
+        float swing = Mth.cos(limbSwing * 0.6662F + (right ? Mth.PI : 0.0F)) * limbSwingAmount;
+        arm.xRot = swing * 0.5F - Mth.PI + (model.crouching ? 0.4F : 0.0F);
+        arm.yRot = 0.0F;
+    }
+
     public static boolean stab(HumanoidModel<?> model, Player player) {
         if (BetterCombatCompat.isLoaded() || !com.craisinlord.fightclub.CombatConfig.enabled(com.craisinlord.fightclub.CombatConfig.ANIMATIONS)
                 || !WeaponKind.of(player.getMainHandItem()).thrusts()) return false;

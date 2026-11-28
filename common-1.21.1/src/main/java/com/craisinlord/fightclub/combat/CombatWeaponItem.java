@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-public final class CombatWeaponItem extends SwordItem {
+public class CombatWeaponItem extends SwordItem {
     private final String material;
     private final String weapon;
 

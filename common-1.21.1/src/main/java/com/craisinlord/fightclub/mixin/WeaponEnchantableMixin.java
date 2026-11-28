@@ -12,11 +12,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class WeaponEnchantableMixin {
     @Inject(method = {"isSupportedItem", "canEnchant"}, at = @At("HEAD"), cancellable = true)
     private void fightClub$supported(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        if (CombatEnchanting.supports((Enchantment) (Object) this, stack)) cir.setReturnValue(true);
+        Boolean supported = CombatEnchanting.supports((Enchantment) (Object) this, stack);
+        if (supported != null) cir.setReturnValue(supported);
     }
 
     @Inject(method = "isPrimaryItem", at = @At("HEAD"), cancellable = true)
     private void fightClub$primary(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        if (CombatEnchanting.primary((Enchantment) (Object) this, stack)) cir.setReturnValue(true);
+        Boolean primary = CombatEnchanting.primary((Enchantment) (Object) this, stack);
+        if (primary != null) cir.setReturnValue(primary);
     }
 }

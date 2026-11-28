@@ -1,0 +1,10 @@
+{
+  "weapon": "dagger",
+  "material": "steeleaf",
+  "items": [
+    "integrated_simply_swords:knavesneeds/twilight_forest/steeleaf/sai"
+  ],
+  "replaces": [
+    "twilightforest/steeleaf"
+  ]
+}

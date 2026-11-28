@@ -48,6 +48,10 @@ public final class CombatClientPoses {
                 Minecraft client = Minecraft.getInstance();
                 if (client.player != null && client.player.getId() == payload.entityId()) CombatInputClient.bashLanded();
             }
+            case CombatPosePayload.STAGGER -> {
+                Minecraft client = Minecraft.getInstance();
+                if (client.player != null && client.player.getId() == payload.entityId()) client.player.resetAttackStrengthTicker();
+            }
             default -> { }
         }
     }

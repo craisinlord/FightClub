@@ -1,0 +1,18 @@
+{
+  "weapon": "longsword",
+  "material": "cloggrum",
+  "items": [
+    "integrated_simply_swords:knavesneeds/undergarden/cloggrum/longsword",
+    "integrated_simply_swords:knavesneeds/undergarden/cloggrum/claymore",
+    "integrated_simply_swords:knavesneeds/undergarden/cloggrum/twinblade",
+    "integrated_simply_swords:knavesneeds/undergarden/cloggrum/katana",
+    "integrated_simply_swords:knavesneeds/undergarden/cloggrum/glaive",
+    "integrated_simply_swords:knavesneeds/undergarden/cloggrum/halberd",
+    "integrated_simply_swords:knavesneeds/undergarden/cloggrum/greataxe",
+    "integrated_simply_swords:knavesneeds/undergarden/cloggrum/greathammer",
+    "integrated_simply_swords:knavesneeds/undergarden/cloggrum/scythe"
+  ],
+  "replaces": [
+    "undergarden/cloggrum"
+  ]
+}

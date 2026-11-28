@@ -12,6 +12,7 @@ public record CombatPosePayload(int entityId, byte state) implements CustomPacke
     public static final byte BASH = 2;
     public static final byte SPIN = 20;
     public static final byte BASH_HIT = 3;
+    public static final byte STAGGER = 4;
 
     public static final Type<CombatPosePayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath("fight_club", "combat_pose"));

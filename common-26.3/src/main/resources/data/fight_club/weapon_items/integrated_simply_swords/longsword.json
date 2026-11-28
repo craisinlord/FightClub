@@ -1,0 +1,15 @@
+{
+  "weapon": "longsword",
+  "material": "iron",
+  "items": [
+    "integrated_simply_swords:*/longsword",
+    "integrated_simply_swords:*/claymore",
+    "integrated_simply_swords:*/twinblade",
+    "integrated_simply_swords:*/katana",
+    "integrated_simply_swords:*/glaive",
+    "integrated_simply_swords:*/halberd",
+    "integrated_simply_swords:*/greataxe",
+    "integrated_simply_swords:*/greathammer",
+    "integrated_simply_swords:*/scythe"
+  ]
+}

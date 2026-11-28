@@ -64,5 +64,19 @@
   "tooltip.fight_club.stat.offhand": "%s%% slower with an occupied offhand",
   "tooltip.fight_club.stat.no_crits": "No critical hits",
   "tooltip.fight_club.stat.charge_crits": "Crits only on charged hits",
-  "tooltip.fight_club.stat.bash_cooldown": "%ss between bashes after a hit, %ss after a miss"
+  "tooltip.fight_club.stat.bash_cooldown": "%ss between bashes after a hit, %ss after a miss",
+  "tooltip.fight_club.stat.tide": "+%s damage to aquatic or wet targets",
+  "enchantment.fight_club.skewer": "Skewer",
+  "enchantment.fight_club.skewer.desc": "Thrown tridents and spears pierce through one extra target per level.",
+  "enchantment.fight_club.reach": "Reach",
+  "enchantment.fight_club.reach.desc": "Spear and trident thrusts reach 0.5 blocks further per level.",
+  "enchantment.fight_club.riposte": "Riposte",
+  "enchantment.fight_club.riposte.desc": "After a successful parry, the next hit within 1.5 seconds deals 20% more damage per level and crits if fully charged.",
+  "enchantment.fight_club.cyclone": "Cyclone",
+  "enchantment.fight_club.cyclone.desc": "Charged longsword spins turn one extra time per level. Extra turns deal 60% damage.",
+  "enchantment.fight_club.relentless": "Relentless",
+  "enchantment.fight_club.relentless.desc": "The mace hit streak gains one more stack per level and lasts 50% longer per level.",
+  "enchantment.fight_club.concussive": "Concussive",
+  "enchantment.fight_club.concussive.desc": "Shield bashes slow targets, knock them back further and reset a struck player's attack.",
+  "enchantment.minecraft.sweeping_edge.desc": "Increases sweeping attack damage. Can't be combined with Cyclone."
 }

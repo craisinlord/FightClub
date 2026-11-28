@@ -1,0 +1,10 @@
+{
+  "weapon": "spear",
+  "material": "dragonbone_lightning",
+  "items": [
+    "integrated_simply_swords:iceandfire/dragonbone_lightning/spear"
+  ],
+  "replaces": [
+    "iceandfire/dragonbone_lightning"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "values": [
+    "minecraft:trident",
+    {
+      "id": "fight_club:wood_spear",
+      "required": false
+    },
+    {
+      "id": "fight_club:stone_spear",
+      "required": false
+    },
+    {
+      "id": "fight_club:copper_spear",
+      "required": false
+    },
+    {
+      "id": "fight_club:iron_spear",
+      "required": false
+    },
+    {
+      "id": "fight_club:gold_spear",
+      "required": false
+    },
+    {
+      "id": "fight_club:diamond_spear",
+      "required": false
+    },
+    {
+      "id": "fight_club:netherite_spear",
+      "required": false
+    }
+  ]
+}

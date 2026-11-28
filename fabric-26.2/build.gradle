@@ -6,6 +6,10 @@ base {
     archivesName = "${mod_id}-fabric-26.2"
 }
 
+repositories.withType(MavenArtifactRepository).matching { it.name == 'MavenCentralLWJGL' }.configureEach { repo ->
+    repo.url = uri('https://libraries.minecraft.net/')
+}
+
 tasks.withType(AbstractCopyTask).configureEach {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
