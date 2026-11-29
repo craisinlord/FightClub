@@ -16,6 +16,7 @@
   "charge_knockback": 1.6,
   "recovery_ticks": 20,
   "bash_hit_cooldown_ticks": 60,
+  "bash_player_knockback": 0.6,
   "blocking": true,
   "blocking_angle_degrees": 120,
   "blocking_damage_multiplier": 0,

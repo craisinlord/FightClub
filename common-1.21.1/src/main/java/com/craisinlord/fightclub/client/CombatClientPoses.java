@@ -56,6 +56,12 @@ public final class CombatClientPoses {
         TRACKS.computeIfAbsent(player.getId(), id -> new Track()).bashTicks = 0.001F;
     }
 
+    private static boolean useSwing;
+
+    public static void markUseSwing() {
+        useSwing = true;
+    }
+
     public static void clear() {
         SWING_SIDES.clear();
         TRACKS.clear();
@@ -265,6 +271,10 @@ public final class CombatClientPoses {
 
         void sounds(Player player) {
             boolean swinging = player.swinging && player.swingingArm == net.minecraft.world.InteractionHand.MAIN_HAND;
+            if (interactionSwing(player, swinging && !wasSwinging)) {
+                wasSwinging = true;
+                return;
+            }
             if (swinging && !wasSwinging && !mining(player) && WeaponKind.of(player.getMainHandItem()) == WeaponKind.SPEAR) {
                 playVanilla(player, com.craisinlord.fightclub.combat.SpearTimeline.wood(player.getMainHandItem().getItem())
                         ? CombatSounds.SPEAR_WOOD_ATTACK : CombatSounds.SPEAR_ATTACK);
@@ -283,6 +293,15 @@ public final class CombatClientPoses {
                 if (whoosh != null) play(player, whoosh);
             }
             wasSwinging = swinging;
+        }
+
+        private static boolean interactionSwing(Player player, boolean starting) {
+            if (player == Minecraft.getInstance().player) {
+                boolean used = useSwing;
+                useSwing = false;
+                return starting && used;
+            }
+            return starting && GrassSwing.aimingAtSolidBlock(player);
         }
 
         private static boolean mining(Player player) {

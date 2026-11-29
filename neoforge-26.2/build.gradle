@@ -9,18 +9,34 @@ base {
     archivesName = "${mod_id}-neoforge-26.2"
 }
 
+sourceSets {
+    dev {
+        java {
+            srcDirs 'src/dev/java', project(':common-26.2').file('src/dev/java')
+        }
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
 neoForge {
     version = neoforge_version_26_2
     mods {
         create(mod_id) {
             sourceSet sourceSets.main
+            sourceSet sourceSets.dev
         }
     }
     runs {
-        client { client() }
+        client {
+            client()
+            sourceSet = sourceSets.dev
+        }
         server { server() }
     }
 }
+
+neoForge.addModdingDependenciesTo(sourceSets.dev)
 
 java {
     toolchain { languageVersion = JavaLanguageVersion.of(25) }

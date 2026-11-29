@@ -147,7 +147,8 @@ public final class CombatVanillaRules {
             if (player.distanceTo(target) > range + target.getBbWidth() * 0.5 || !frontal(player, target, angle)) continue;
             if (damage > 0.0f) target.hurtServer(level, player.damageSources().playerAttack(player), damage);
             double concussive = CombatEnchantments.concussive(player, target, player.getUseItem());
-            CombatPlatform.knockback(target, strength * concussive, player.getX() - target.getX(), player.getZ() - target.getZ(), player);
+            double push = target instanceof Player ? (spec == null ? WeaponSpec.DEFAULT_BASH_PLAYER_KNOCKBACK : spec.bashPlayerKnockback()) : strength;
+            CombatPlatform.knockback(target, push * concussive, player.getX() - target.getX(), player.getZ() - target.getZ(), player);
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF,
                     target.getX(), target.getY(0.5), target.getZ(), 4, 0.2, 0.2, 0.2, 0.02);
             hit = true;

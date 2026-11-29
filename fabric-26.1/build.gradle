@@ -75,3 +75,32 @@ publishing {
         }
     }
 }
+
+sourceSets {
+    dev {
+        java {
+            srcDirs 'src/dev/java', project(':common-26.1').file('src/dev/java')
+        }
+        resources {
+            srcDirs 'src/dev/resources'
+        }
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    mods {
+        register('fight_club') {
+            sourceSet sourceSets.main
+        }
+        register('fight_club_dev') {
+            sourceSet sourceSets.dev
+        }
+    }
+    runs {
+        named('client') {
+            source sourceSets.dev
+        }
+    }
+}

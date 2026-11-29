@@ -18,6 +18,17 @@ public abstract class MinecraftInputMixin {
         CombatInputClient.beforeKeybinds((Minecraft) (Object) this);
     }
 
+    @Inject(method = "startAttack", at = @At("HEAD"))
+    private void fightClub$swingThroughGrass(CallbackInfoReturnable<Boolean> cir) {
+        com.craisinlord.fightclub.client.GrassSwing.beforeAttack((Minecraft) (Object) this);
+    }
+
+    @Inject(method = "startUseItem", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z"))
+    private void fightClub$useSwing(CallbackInfo ci) {
+        com.craisinlord.fightclub.client.CombatClientPoses.markUseSwing();
+    }
+
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void fightClub$noAttackWhileCharging(CallbackInfoReturnable<Boolean> cir) {
         if (CombatInputClient.blocksAttack()

@@ -6,7 +6,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import com.craisinlord.fightclub.neoforge.FightClubNeoForge;
 public final class CombatPlatform {
     private CombatPlatform() {}
-    public static void knockback(LivingEntity target, double strength, double x, double z, Player player) { target.knockback(strength, x, z); }
+    public static void knockback(LivingEntity target, double strength, double x, double z, Player player) {
+        target.knockback(strength, x, z);
+        target.hurtMarked = true;
+    }
     public static EntityType<DaggerProjectile> daggerProjectileType() { return FightClubNeoForge.DAGGER_PROJECTILE.get(); }
     public static EntityType<SpearProjectile> spearProjectileType() { return FightClubNeoForge.SPEAR_PROJECTILE.get(); }
 

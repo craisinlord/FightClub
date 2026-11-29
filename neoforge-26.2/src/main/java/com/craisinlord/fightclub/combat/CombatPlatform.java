@@ -13,6 +13,7 @@ public final class CombatPlatform {
 
     public static void knockback(LivingEntity target, double strength, double x, double z, Player player) {
         target.knockback(strength, x, z, player.damageSources().playerAttack(player), 0.0f);
+        target.hurtMarked = true;
     }
 
     public static boolean isModLoaded(String modId) {

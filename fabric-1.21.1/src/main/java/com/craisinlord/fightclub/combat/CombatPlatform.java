@@ -8,7 +8,10 @@ import net.minecraft.world.entity.player.Player;
 import com.craisinlord.fightclub.fabric.FightClubFabric;
 public final class CombatPlatform {
     private CombatPlatform() {}
-    public static void knockback(LivingEntity target, double strength, double x, double z, Player player) { target.knockback(strength, x, z); }
+    public static void knockback(LivingEntity target, double strength, double x, double z, Player player) {
+        target.knockback(strength, x, z);
+        target.hurtMarked = true;
+    }
     public static EntityType<DaggerProjectile> daggerProjectileType() { return FightClubFabric.DAGGER_PROJECTILE; }
     public static EntityType<SpearProjectile> spearProjectileType() { return FightClubFabric.SPEAR_PROJECTILE; }
 

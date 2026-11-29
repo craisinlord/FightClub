@@ -65,6 +65,12 @@ public final class CombatClientPoses {
         return player == client.player ? CombatInputClient.isCharging() : REMOTE_CHARGING.contains(player.getId());
     }
 
+    private static boolean useSwing;
+
+    public static void markUseSwing() {
+        useSwing = true;
+    }
+
     public static void clear() {
         SWING_SIDES.clear();
         TRACKS.clear();
@@ -240,6 +246,10 @@ public final class CombatClientPoses {
 
         void sounds(Player player) {
             boolean swinging = player.swinging && player.swingingArm == InteractionHand.MAIN_HAND;
+            if (interactionSwing(player, swinging && !wasSwinging)) {
+                wasSwinging = true;
+                return;
+            }
             if (swinging && !wasSwinging && !BetterCombatCompat.isLoaded() && !mining(player) && CombatConfig.enabled(CombatConfig.SWING_SOUNDS)) {
                 ItemStack main = player.getMainHandItem();
                 SoundEvent whoosh = switch (WeaponKind.of(main)) {
@@ -253,6 +263,15 @@ public final class CombatClientPoses {
                 if (whoosh != null) play(player, whoosh);
             }
             wasSwinging = swinging;
+        }
+
+        private static boolean interactionSwing(Player player, boolean starting) {
+            if (player == Minecraft.getInstance().player) {
+                boolean used = useSwing;
+                useSwing = false;
+                return starting && used;
+            }
+            return starting && GrassSwing.aimingAtSolidBlock(player);
         }
 
         private static boolean mining(Player player) {

@@ -68,7 +68,7 @@ public final class DevEnchantTest {
     private static final Map<String, Float> VALUES = new HashMap<>();
     private static Boolean enabled;
     private static boolean worldRequested, scheduled;
-    private static int tick, passed, failed;
+    private static int tick, passed, failed, startTick = -1;
 
     private DevEnchantTest() {}
 
@@ -95,9 +95,10 @@ public final class DevEnchantTest {
             scheduled = true;
             schedule(mc, server);
         }
-        tick++;
-        Runnable step = STEPS.remove(tick);
-        if (step == null) return;
+        if (startTick < 0) startTick = server.getTickCount() - 1;
+        tick = server.getTickCount() - startTick;
+        if (STEPS.isEmpty() || STEPS.firstKey() > tick) return;
+        Runnable step = STEPS.pollFirstEntry().getValue();
         try {
             step.run();
         } catch (RuntimeException e) {
@@ -113,11 +114,12 @@ public final class DevEnchantTest {
             run(server, "time set noon");
             run(server, "weather clear");
             run(server, "kill @e[type=!minecraft:player]");
+            run(server, "forceload add -16 -16 250 16");
             registryChecks(server);
         }));
         STEPS.put(t += 5, () -> tooltipChecks(mc, server));
 
-        t = tidePhase(server, t + 10);
+        t = tidePhase(server, t + 40);
         t = piercePhase(server, t + 10);
         t = reachPhase(server, t + 10);
         t = ripostePhase(server, t + 10);
@@ -179,12 +181,16 @@ public final class DevEnchantTest {
     }
 
     private static void tooltipChecks(Minecraft mc, MinecraftServer server) {
-        String skewer = tooltip(mc, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(ench(server, fc("skewer")), 2)));
+        String skewer = tooltip(mc, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(clientEnch(mc, fc("skewer")), 2)));
         expect("skewer book shows its description", skewer.contains("pierce through"));
-        String edge = tooltip(mc, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(ench(server, Enchantments.SWEEPING_EDGE), 1)));
+        String edge = tooltip(mc, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(clientEnch(mc, Enchantments.SWEEPING_EDGE), 1)));
         expect("sweeping edge book mentions cyclone", edge.contains("Cyclone"));
-        String sharp = tooltip(mc, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(ench(server, Enchantments.SHARPNESS), 1)));
+        String sharp = tooltip(mc, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(clientEnch(mc, Enchantments.SHARPNESS), 1)));
         expect("vanilla sharpness book gets no description line (" + sharp + " / " + skewer + ")", sharp.split(" \\| ").length + 1 == skewer.split(" \\| ").length);
+    }
+
+    private static Holder<Enchantment> clientEnch(Minecraft mc, ResourceKey<Enchantment> key) {
+        return mc.level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(key);
     }
 
     private static int tidePhase(MinecraftServer server, int t) {
@@ -244,6 +250,10 @@ public final class DevEnchantTest {
             ItemStack stack = enchanted(server, new ItemStack(item), fc("skewer"), level);
             ServerPlayer player = reset(server, x, stack);
             for (int i = 0; i < 3; i++) DUMMIES.put(name + i, dummy(player, EntityType.VILLAGER, 0, 3 + i * 1.5));
+        }));
+        STEPS.put(t += 10, () -> onServer(server, () -> {
+            ServerPlayer player = player(server);
+            ItemStack stack = player.getMainHandItem().copy();
             if (spear) {
                 SpearProjectile projectile = new SpearProjectile(player.level(), player, stack.copy());
                 projectile.shootFromRotation(player, 0.0F, 0.0F, 0.0F, 2.0F, 0.0F);
@@ -298,13 +308,13 @@ public final class DevEnchantTest {
             DUMMIES.put("riposte_hit", dummy(player, EntityType.PIG, 8, 2.0));
             DUMMIES.put("riposte_after", dummy(player, EntityType.PIG, 16, 2.0));
         }));
-        STEPS.put(t += 2, () -> onServer(server, () -> {
+        STEPS.put(t += 4, () -> onServer(server, () -> {
             VALUES.put("riposte_base", melee(server, "riposte_base"));
             expect("no riposte window before a parry", !CombatEnchantments.riposteReady(player(server)));
         }));
-        STEPS.put(t += 2, () -> onServer(server, () -> {
+        STEPS.put(t += 2, () -> onServer(server, () -> moveTo(server, 118)));
+        STEPS.put(t += 4, () -> onServer(server, () -> {
             ServerPlayer player = player(server);
-            moveTo(server, 118);
             CombatVanillaRules.playSwordBlockEffects(player, DUMMIES.get("riposte_hit"));
             expect("a parry opens the riposte window", CombatEnchantments.riposteReady(player));
             float hit = melee(server, "riposte_hit");
@@ -312,10 +322,10 @@ public final class DevEnchantTest {
             expect("riposte III hit is x1.6 and a crit, about x2.4 (base " + base + ", riposte " + hit + ")", near(hit / base, 2.4F, 0.05F));
             expect("the riposte window is used up by the hit", !CombatEnchantments.riposteReady(player));
         }));
-        STEPS.put(t += 2, () -> onServer(server, () -> {
-            moveTo(server, 126);
+        STEPS.put(t += 2, () -> onServer(server, () -> moveTo(server, 126)));
+        STEPS.put(t += 4, () -> onServer(server, () -> {
             float after = melee(server, "riposte_after");
-            expect("the next hit after a riposte is back to normal (" + after + ")", near(after, VALUES.get("riposte_base")));
+            expect("the next hit after a riposte is back to normal (base " + VALUES.get("riposte_base") + ", after " + after + ")", near(after, VALUES.get("riposte_base")));
         }));
         STEPS.put(t += 2, () -> onServer(server, () -> {
             ServerPlayer player = player(server);
@@ -441,10 +451,10 @@ public final class DevEnchantTest {
             DUMMIES.put("weak_base", dummy(player, EntityType.PIG, 0, 2.0));
             DUMMIES.put("weak_riposte", dummy(player, EntityType.PIG, 8, 2.0));
         }));
-        STEPS.put(t += 2, () -> onServer(server, () -> VALUES.put("weak_base", weakMelee(server, "weak_base"))));
-        STEPS.put(t += 2, () -> onServer(server, () -> {
+        STEPS.put(t += 4, () -> onServer(server, () -> VALUES.put("weak_base", weakMelee(server, "weak_base"))));
+        STEPS.put(t += 2, () -> onServer(server, () -> moveTo(server, 198)));
+        STEPS.put(t += 4, () -> onServer(server, () -> {
             ServerPlayer player = player(server);
-            moveTo(server, 198);
             CombatVanillaRules.playSwordBlockEffects(player, DUMMIES.get("weak_riposte"));
             float hit = weakMelee(server, "weak_riposte"), base = VALUES.get("weak_base");
             expect("riposte III on an uncharged swing is x1.6 with no crit (base " + base + ", riposte " + hit + ")", base > 0 && near(hit / base, 1.6F, 0.05F));
@@ -455,14 +465,14 @@ public final class DevEnchantTest {
     private static int riptideCase(MinecraftServer server, int t, String name, double x, int level, int expected) {
         STEPS.put(t, () -> onServer(server, () -> {
             ServerPlayer player = reset(server, x, enchanted(server, new ItemStack(Items.TRIDENT), fc("skewer"), level));
-            for (int i = 0; i < 3; i++) DUMMIES.put(name + i, dummy(player, EntityType.PIG, 0, i * 0.1));
+            for (int i = 0; i < 3; i++) DUMMIES.put(name + i, dummy(player, EntityType.PIG, 0, 0));
         }));
-        STEPS.put(t += 2, () -> onServer(server, () -> {
+        STEPS.put(t += 4, () -> onServer(server, () -> {
             ServerPlayer player = player(server);
             ((AttackTickerAccessor) player).fightClub$setAttackStrengthTicker(1000);
             player.startAutoSpinAttack(20, 8.0F, player.getMainHandItem());
         }));
-        STEPS.put(t += 10, () -> onServer(server, () -> {
+        STEPS.put(t += 25, () -> onServer(server, () -> {
             int hit = 0;
             float low = Float.MAX_VALUE, high = 0.0F;
             StringBuilder detail = new StringBuilder();
