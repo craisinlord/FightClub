@@ -50,6 +50,12 @@ public abstract class MinecraftInputMixin {
         if (player != null) CombatInputClient.onSwing(player);
     }
 
+    @org.spongepowered.asm.mixin.injection.ModifyArg(method = "startAttack", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;)V"))
+    private net.minecraft.world.InteractionHand fightClub$dualSwing(net.minecraft.world.InteractionHand hand) {
+        return com.craisinlord.fightclub.client.DualWieldClient.attackHand((Minecraft) (Object) this, hand);
+    }
+
     @Inject(method = "startAttack", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/player/LocalPlayer;resetAttackStrengthTicker()V"))
     private void fightClub$missSwing(CallbackInfoReturnable<Boolean> cir) {

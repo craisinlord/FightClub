@@ -177,7 +177,8 @@ public abstract class CombatProjectile extends ThrowableProjectile implements It
             else entityData.set(DEALT_DAMAGE, true);
             if (!level().isClientSide()) {
                 if (hit.getEntity() instanceof LivingEntity living && (living != getOwner() || !isReturning())) {
-                    living.hurtServer((net.minecraft.server.level.ServerLevel) level(), this.damageSources().thrown(this, getOwner()), projectileDamage());
+                    living.hurtServer((net.minecraft.server.level.ServerLevel) level(), this.damageSources().thrown(this, getOwner()),
+                            projectileDamage() * CombatEnchantments.backstab(getItem(), living, position().subtract(getDeltaMovement().scale(4.0D))));
                     playSound(CombatSounds.PROJECTILE_HIT, 1.0F, 0.95F + random.nextFloat() * 0.1F);
                 }
                 if (pierce) {

@@ -8,6 +8,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -86,13 +87,26 @@ public final class CombatThirdPerson {
         if (held > 0.0F && view.pose() == CombatPose.SPEAR_LOWERED) {
             float time = Math.max(0.0F, CombatClientPoses.spearChargeTicks(player, partialTick));
             SpearChargeAnimation.thirdPersonArm(main, model.head, rightHanded, player, time, held);
+        } else if (held > 0.0F && view.pose() == CombatPose.TRIDENT_LOWERED) {
+            CombatPoseConfig.ArmPose arms = CombatPoseConfig.arms(CombatPose.TRIDENT_LOWERED);
+            if (arms != null && arms.main() != null) {
+                lerp(main, arms.main(), mirror, held);
+                main.xRot += model.head.xRot * held;
+                main.yRot += Mth.clamp(model.head.yRot, -1.0F, 1.0F) * held;
+            }
         } else if (held > 0.0F && view.pose() != CombatPose.NONE) {
             CombatPoseConfig.ArmPose arms = CombatPoseConfig.arms(view.pose());
             if (arms != null && hiltPoses && view.pose() == CombatPose.LONGSWORD_SPIN_CHARGE && !arms.keys().isEmpty()) {
                 holdKey(model, main, arms.keys().get(0), mirror, held, (headPitch * arms.followHead() + bob * arms.walkBob()) * held);
                 onHilt = Math.max(onHilt, held);
             } else if (arms != null) {
-                pose(main, off, arms, mirror, held, offhandEmpty, headPitch, bob);
+                if (view.pose() == CombatPose.DAGGER_THROW) {
+                    main.xRot = bob;
+                    main.yRot = 0.0F;
+                    main.zRot = 0.0F;
+                }
+                pose(main, off, arms, mirror, view.pose() == CombatPose.DAGGER_THROW ? held * daggerRaise(player, partialTick) : held,
+                        offhandEmpty || view.pose() == CombatPose.SWORD_BLOCK_DUAL, headPitch, bob);
             }
             if (view.pose() == CombatPose.DAGGER_CHARGE) {
                 float flash = CombatClientPoses.readyFlash(player, partialTick) * held;
@@ -156,9 +170,16 @@ public final class CombatThirdPerson {
     private static final Vector3f HELD_GRIP = new Vector3f(0.0F, -1.0F / 16.0F, 1.4F / 16.0F);
 
     public static ItemTurn itemTurn(net.minecraft.world.entity.LivingEntity entity, HumanoidArm arm, float partialTick) {
-        if (!com.craisinlord.fightclub.CombatConfig.enabled(com.craisinlord.fightclub.CombatConfig.ANIMATIONS)
-                || !(entity instanceof Player player) || arm != player.getMainArm()) return null;
+        if (!com.craisinlord.fightclub.CombatConfig.enabled(com.craisinlord.fightclub.CombatConfig.ANIMATIONS)) return null;
         float mirror = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+        if (!(entity instanceof Player player)) {
+            if (!(entity instanceof net.minecraft.world.entity.Mob mob) || BetterCombatCompat.isLoaded()) return null;
+            boolean mainArm = arm == mob.getMainArm();
+            ItemStack stack = mainArm ? mob.getMainHandItem() : mob.getOffhandItem();
+            if (WeaponKind.of(stack) != WeaponKind.LONGSWORD) return null;
+            return new ItemTurn(mirrorTurn(oneHandRest(), mirror), FIST);
+        }
+        if (arm != player.getMainArm()) return offhandTurn(player, mirror, partialTick);
         CombatClientPoses.View view = CombatClientPoses.view(player, partialTick);
         float held = view == null ? 0.0F : view.amount();
         WeaponKind kind = WeaponKind.of(player.getMainHandItem());
@@ -189,7 +210,8 @@ public final class CombatThirdPerson {
         if (spin <= 0.0F && chargeItem == null && (held > 0.0F || betterCombat)) return null;
         CombatPoseConfig.ArmPose gripPose = !betterCombat && player.getOffhandItem().isEmpty()
                 ? CombatPoseConfig.arms(CombatPose.LONGSWORD_GRIP) : null;
-        Quaternionf rest = turn(gripPose != null && gripPose.item() != null ? gripPose.item() : new Vector3f());
+        Quaternionf rest = gripPose != null && gripPose.item() != null ? turn(gripPose.item())
+                : betterCombat ? new Quaternionf() : oneHandRest();
         if (gripPose != null) rest = gripLean(gripPose, player, partialTick).mul(rest);
         Quaternionf q;
         if (spin > 0.0F) {
@@ -206,6 +228,29 @@ public final class CombatThirdPerson {
 
     private static final float GRIP_TILT = 10.0F * Mth.DEG_TO_RAD;
     private static final float GRIP_HEAD_TILT = 0.45F;
+
+    private static ItemTurn offhandTurn(Player player, float mirror, float partialTick) {
+        CombatClientPoses.View view = CombatClientPoses.view(player, partialTick);
+        if (view == null || view.pose() != CombatPose.SWORD_BLOCK_DUAL || view.amount() <= 0.0F) return null;
+        CombatPoseConfig.ArmPose arms = CombatPoseConfig.arms(CombatPose.SWORD_BLOCK_DUAL);
+        if (arms == null || arms.item() == null) return null;
+        Vector3f item = new Vector3f(arms.item());
+        CombatPoseConfig.ArmPose under = CombatPoseConfig.arms(CombatPose.SWORD_BLOCK_DUAL_OFF);
+        if (under != null && under.item() != null) item.add(under.item());
+        item.mul(view.amount());
+        return new ItemTurn(turn(new Vector3f(item.x(), mirror * item.y(), mirror * item.z())), HELD_GRIP);
+    }
+
+    private static float daggerRaise(Player player, float partialTick) {
+        if (!player.isUsingItem()) return 1.0F;
+        CombatPoseConfig.Pose flip = CombatPoseConfig.get(CombatPose.DAGGER_THROW_FLIP);
+        return CombatClientPoses.smooth((player.getTicksUsingItem() + partialTick) / Math.max(1.0F, flip.blendIn()));
+    }
+
+    private static Quaternionf oneHandRest() {
+        CombatPoseConfig.ArmPose oneHand = CombatPoseConfig.arms(CombatPose.LONGSWORD_ONE_HAND);
+        return turn(oneHand != null && oneHand.item() != null ? oneHand.item() : new Vector3f());
+    }
 
     private static Quaternionf gripLean(CombatPoseConfig.ArmPose grip, Player player, float partialTick) {
         float angle = GRIP_TILT + Math.max(0.0F, player.getViewXRot(partialTick)) * Mth.DEG_TO_RAD * GRIP_HEAD_TILT;

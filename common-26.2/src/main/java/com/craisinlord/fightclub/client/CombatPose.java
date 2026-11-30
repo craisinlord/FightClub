@@ -7,6 +7,8 @@ public enum CombatPose {
     DAGGER_CHARGE("dagger_charge"),
     DAGGER_POUNCE("dagger_pounce"),
     SWORD_BLOCK("sword_block"),
+    SWORD_BLOCK_DUAL("sword_block_dual"),
+    SWORD_BLOCK_DUAL_OFF("sword_block_dual_off"),
     DAGGER_THROW("dagger_throw"),
     DAGGER_THROW_FLIP("dagger_throw_flip"),
     RECOVERY_DIP("recovery_dip"),
@@ -20,7 +22,10 @@ public enum CombatPose {
     HEAVY_MACE("heavy_mace"),
     LONGSWORD_SPIN_CHARGE("longsword_spin_charge"),
     LONGSWORD_SPIN("longsword_spin"),
-    LONGSWORD_GRIP("longsword_grip");
+    LONGSWORD_GRIP("longsword_grip"),
+    LONGSWORD_ONE_HAND("longsword_one_hand"),
+    LONGSWORD_HOLD("longsword_hold"),
+    MACE_CHARGE("mace_charge");
 
     private final String jsonKey;
 

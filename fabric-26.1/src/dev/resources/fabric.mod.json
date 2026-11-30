@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "fight_club_dev",
+  "version": "0.0.0",
+  "name": "Fight Club Dev Tests",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.craisinlord.fightclub.fabric.dev.FightClubDevFabric"]
+  },
+  "depends": {
+    "fight_club": "*",
+    "fabric-api": "*"
+  }
+}

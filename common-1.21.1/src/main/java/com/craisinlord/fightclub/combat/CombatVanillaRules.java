@@ -17,6 +17,7 @@ import com.craisinlord.fightclub.CombatConfig;
 
 public final class CombatVanillaRules {
     private static final ResourceLocation LONGSWORD_OFFHAND = ResourceLocation.fromNamespaceAndPath("fight_club", "longsword_offhand");
+    private static final ResourceLocation DUAL_WIELD = ResourceLocation.fromNamespaceAndPath("fight_club", "dual_wield");
     private static final String[] SWORD_MATERIALS = {"wood", "stone", "iron", "gold", "diamond", "netherite"};
     private static final Item[] SWORDS = {Items.WOODEN_SWORD, Items.STONE_SWORD, Items.IRON_SWORD,
             Items.GOLDEN_SWORD, Items.DIAMOND_SWORD, Items.NETHERITE_SWORD};
@@ -84,12 +85,24 @@ public final class CombatVanillaRules {
             WeaponSpec spec = WeaponSpecs.getOrLoadBuiltin(CombatWeapons.material(player.getMainHandItem().getItem()), "longsword");
             if (spec != null) wanted = spec.offhandSpeedMultiplier() - 1.0;
         }
-        AttributeModifier current = attackSpeed.getModifier(LONGSWORD_OFFHAND);
+        setSpeedModifier(attackSpeed, LONGSWORD_OFFHAND, wanted);
+        WeaponSpec sword = dualWielding(player) ? swordSpec(player.getMainHandItem()) : null;
+        setSpeedModifier(attackSpeed, DUAL_WIELD, sword == null ? 0.0 : sword.dualWieldSpeedBonus());
+    }
+
+    private static void setSpeedModifier(AttributeInstance attackSpeed, ResourceLocation id, double wanted) {
+        AttributeModifier current = attackSpeed.getModifier(id);
         if (current == null ? wanted == 0.0 : current.amount() == wanted) return;
-        attackSpeed.removeModifier(LONGSWORD_OFFHAND);
-        if (wanted != 0.0) {
-            attackSpeed.addTransientModifier(new AttributeModifier(LONGSWORD_OFFHAND, wanted, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-        }
+        attackSpeed.removeModifier(id);
+        if (wanted != 0.0) attackSpeed.addTransientModifier(new AttributeModifier(id, wanted, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
+    public static boolean dualWielding(Player player) {
+        return CombatConfig.enabled(CombatConfig.DUAL_WIELDING) && isSword(player.getMainHandItem()) && isSword(player.getOffhandItem());
+    }
+
+    public static boolean dualBlocking(Player player) {
+        return dualWielding(player) && player.isUsingItem() && player.getUseItem() == player.getMainHandItem();
     }
 
     public static boolean swordBlocks(Player defender, Entity attacker) {
@@ -108,9 +121,10 @@ public final class CombatVanillaRules {
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, spark.x, spark.y, spark.z, 6, 0.12, 0.12, 0.12, 0.25);
     }
 
-    public static float swordBlockDamageMultiplier(ItemStack stack) {
-        WeaponSpec spec = swordSpec(stack);
-        return spec == null ? 0.45f : spec.blockingDamageMultiplier();
+    public static float swordBlockDamageMultiplier(Player player) {
+        WeaponSpec spec = swordSpec(player.getUseItem());
+        if (spec == null) return dualBlocking(player) ? WeaponSpec.DEFAULT_DUAL_BLOCKING_DAMAGE_MULTIPLIER : 0.6f;
+        return dualBlocking(player) ? spec.dualBlockingDamageMultiplier() : spec.blockingDamageMultiplier();
     }
 
     public static boolean frontal(LivingEntity defender, Entity attacker, float angle) {

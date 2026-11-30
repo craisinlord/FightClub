@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MaceHitStreakMixin {
     @Inject(method = "hurtEnemy", at = @At("HEAD"))
     private void fightClub$hitStreak(ItemStack stack, LivingEntity target, LivingEntity attacker, CallbackInfo ci) {
-        if (attacker instanceof Player player && !player.level().isClientSide()) MaceHitStreak.onHit(player);
+        if (attacker instanceof Player player && !player.level().isClientSide()
+                && !com.craisinlord.fightclub.combat.MaceCharge.slamming()) MaceHitStreak.onHit(player);
     }
 }

@@ -354,6 +354,7 @@ public final class DevPoseGallery {
         addLongswordShots(list, longsword, sword);
         addMaceShots(list);
         addThrustShots(list, spear);
+        addUpdateShots(list, mc, spear, longsword);
         list.add(new Shot("jab_fp_idle", dagger, null, fp, true, null, SETTLE_TICKS));
         for (float frame : new float[]{0.10F, 0.20F, 0.30F, 0.40F, 0.50F, 0.62F, 0.75F, 0.88F}) {
             list.add(new Shot("jab_fp_" + Math.round(frame * 100), dagger, null, fp, true,
@@ -620,6 +621,162 @@ public final class DevPoseGallery {
 
         @Override
         public boolean isPauseScreen() { return false; }
+    }
+
+    private static void addUpdateShots(List<Shot> list, Minecraft mc, String spear, String longsword) {
+        Object[][] views = {{"fp", CameraType.FIRST_PERSON, 0.0F}, {"tpb", CameraType.THIRD_PERSON_BACK, 20.0F},
+                {"tpf", CameraType.THIRD_PERSON_FRONT, 35.0F}, {"tps", CameraType.THIRD_PERSON_FRONT, 90.0F}};
+        Object[][] pitches = {{"level", 0.0F}, {"up", -35.0F}, {"down", 35.0F}};
+        for (String[] item : new String[][]{{"trident", "minecraft:trident"}, {"spear", spear}}) {
+            CombatPose charge = item[0].equals("trident") ? CombatPose.TRIDENT_LOWERED : CombatPose.SPEAR_LOWERED;
+            for (Object[] v : views) {
+                for (Object[] p : pitches) {
+                    float yaw = (Float) v[2];
+                    float pitch = (Float) p[1];
+                    list.add(new Shot("upd_aim_" + item[0] + "_" + v[0] + "_" + p[0], item[1], null, (CameraType) v[1], v[1] == CameraType.FIRST_PERSON, () -> {
+                        bodyYaw = yaw;
+                        viewPitch = pitch;
+                        CombatClientPoses.debugPose = charge;
+                        CombatInputClient.debugProgress = 1.0F;
+                    }, 30));
+                }
+            }
+        }
+        for (Object[] v : views) {
+            float yaw = (Float) v[2];
+            boolean fp = v[1] == CameraType.FIRST_PERSON;
+            list.add(new Shot("upd_lsoff_" + v[0] + "_shield", longsword, "minecraft:shield", (CameraType) v[1], fp, () -> bodyYaw = yaw, SETTLE_TICKS));
+            list.add(new Shot("upd_lsoff_" + v[0] + "_torch", longsword, "minecraft:torch", (CameraType) v[1], fp, () -> bodyYaw = yaw, SETTLE_TICKS));
+            list.add(new Shot("upd_lsoff_" + v[0] + "_empty", longsword, null, (CameraType) v[1], fp, () -> bodyYaw = yaw, SETTLE_TICKS));
+            for (float frame : new float[]{0.3F, 0.48F}) {
+                list.add(new Shot("upd_lsoff_" + v[0] + "_swing_" + Math.round(frame * 100), longsword, "minecraft:shield", (CameraType) v[1], fp, () -> {
+                    bodyYaw = yaw;
+                    CombatClientPoses.debugSwing = frame;
+                }, 4));
+            }
+            for (float progress : new float[]{0.3F, 1.0F}) {
+                list.add(new Shot("upd_macecharge_" + v[0] + "_" + Math.round(progress * 100), "minecraft:mace", null, (CameraType) v[1], fp, () -> {
+                    bodyYaw = yaw;
+                    CombatClientPoses.debugPose = CombatPose.MACE_CHARGE;
+                    CombatInputClient.debugProgress = progress;
+                }, 20));
+            }
+        }
+        list.add(new Shot("upd_mob_longsword", "minecraft:stick", null, CameraType.FIRST_PERSON, false, () -> {
+            serverCommand(mc, "difficulty easy");
+            serverCommand(mc, "kill @e[type=!minecraft:player]");
+            serverCommand(mc, "execute as @p at @s run summon minecraft:zombie ~-1.2 ~ ~3 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[160f,0f],HandItems:[{id:\"fight_club:iron_longsword\",count:1},{}]}");
+            serverCommand(mc, "execute as @p at @s run summon minecraft:husk ~1.4 ~ ~3.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[230f,0f],LeftHanded:1b,HandItems:[{id:\"fight_club:diamond_longsword\",count:1},{}]}");
+            serverCommand(mc, "execute as @p at @s run summon minecraft:zombie ~0.2 ~ ~5.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[90f,0f],HandItems:[{id:\"minecraft:iron_sword\",count:1},{}]}");
+        }, 30));
+        list.add(new Shot("upd_mob_longsword_clear", "minecraft:stick", null, CameraType.FIRST_PERSON, false,
+                () -> command(mc, "kill @e[type=!minecraft:player]"), 4));
+        String reachSpear = spear + "[minecraft:enchantments={levels:{\"fight_club:reach\":2}}]";
+        String reachTrident = "minecraft:trident[minecraft:enchantments={levels:{\"fight_club:reach\":2}}]";
+        for (Object[] v : new Object[][]{{"fp", CameraType.FIRST_PERSON, 0.0F}, {"tps", CameraType.THIRD_PERSON_FRONT, 90.0F}, {"tpb", CameraType.THIRD_PERSON_BACK, 20.0F}}) {
+            float yaw = (Float) v[2];
+            for (int wait : new int[]{1, 2, 4}) {
+                list.add(new Shot("upd_streak_spear_" + v[0] + "_" + wait, reachSpear, null, (CameraType) v[1], v[1] == CameraType.FIRST_PERSON, () -> {
+                    bodyYaw = yaw;
+                    swing(mc).run();
+                }, wait));
+                list.add(new Shot("upd_streak_trident_" + v[0] + "_" + wait, reachTrident, null, (CameraType) v[1], v[1] == CameraType.FIRST_PERSON, () -> {
+                    bodyYaw = yaw;
+                    swing(mc).run();
+                }, wait));
+            }
+        }
+        for (Object[] v : new Object[][]{{"tps", CameraType.THIRD_PERSON_FRONT, 90.0F}, {"tpf", CameraType.THIRD_PERSON_FRONT, 35.0F}, {"fp", CameraType.FIRST_PERSON, 0.0F}}) {
+            float yaw = (Float) v[2];
+            for (int ticks : new int[]{1, 2, 3, 4, 5, 6, 8, 12}) {
+                list.add(new Shot("upd_dthrow_" + v[0] + "_" + ticks, "fight_club:iron_dagger", null, (CameraType) v[1], v[1] == CameraType.FIRST_PERSON, () -> {
+                    bodyYaw = yaw;
+                    net.minecraft.client.KeyMapping.click(mc.options.keyUse.getDefaultKey());
+                    mc.options.keyUse.setDown(true);
+                }, ticks, () -> mc.options.keyUse.setDown(false)));
+            }
+        }
+        float[][] candidates = {{34.4F, -96.9F, 12.1F}, {45.0F, 0.0F, 0.0F}, {25.0F, -180.0F, 0.0F}, {33.4F, 49.6F, -7.1F}};
+        for (int c = 0; c < candidates.length; c++) {
+            float[] item = candidates[c];
+            for (Object[] v : new Object[][]{{"tps", CameraType.THIRD_PERSON_FRONT, 90.0F}, {"tpf", CameraType.THIRD_PERSON_FRONT, 35.0F}}) {
+                float yaw = (Float) v[2];
+                for (float frame : new float[]{0.0F, 0.16F, 0.34F, 0.48F, 0.6F, 0.74F, 0.9F}) {
+                    list.add(new Shot("upd_lsc" + c + "_" + v[0] + "_" + Math.round(frame * 100), longsword, "minecraft:shield", (CameraType) v[1], false, () -> {
+                        bodyYaw = yaw;
+                        oneHand(item);
+                        if (frame > 0.0F) CombatClientPoses.debugSwing = frame;
+                    }, 4));
+                }
+            }
+        }
+        float[][] holds = {{0.0F, 0.0F, 0.0F}, {-12.0F, 0.0F, 0.0F}, {-20.0F, 0.0F, 0.0F}, {-30.0F, 0.0F, 0.0F}, {-15.0F, 0.0F, -12.0F}, {-15.0F, 0.0F, 12.0F}};
+        for (int c = 0; c < holds.length; c++) {
+            float[] rot = holds[c];
+            for (float frame : new float[]{0.0F, 0.1F, 0.3F, 0.9F}) {
+                list.add(new Shot("upd_fph" + c + "_" + Math.round(frame * 100), longsword, null, CameraType.FIRST_PERSON, true, () -> {
+                    fpHold(rot);
+                    if (frame > 0.0F) CombatClientPoses.debugSwing = frame;
+                }, 4));
+            }
+        }
+        for (Object[] v : views) {
+            float yaw = (Float) v[2];
+            boolean fp = v[1] == CameraType.FIRST_PERSON;
+            list.add(new Shot("upd_dual_block_" + v[0], "minecraft:iron_sword", "minecraft:diamond_sword", (CameraType) v[1], fp, () -> {
+                bodyYaw = yaw;
+                CombatClientPoses.debugPose = CombatPose.SWORD_BLOCK_DUAL;
+            }, SETTLE_TICKS));
+            list.add(new Shot("upd_dual_idle_" + v[0], "minecraft:iron_sword", "minecraft:diamond_sword", (CameraType) v[1], fp, () -> bodyYaw = yaw, SETTLE_TICKS));
+            for (int hit = 1; hit <= 2; hit++) {
+                list.add(new Shot("upd_dual_swing" + hit + "_" + v[0], "minecraft:iron_sword", "minecraft:diamond_sword", (CameraType) v[1], fp, () -> {
+                    bodyYaw = yaw;
+                    ((com.craisinlord.fightclub.mixin.MinecraftAccessor) mc).fightClub$startAttack();
+                }, 4, () -> logTest(mc, "dual swing arm", mc.player.swingingArm)));
+            }
+        }
+        String riposteSword = "minecraft:iron_sword[minecraft:enchantments={levels:{\"fight_club:riposte\":3}}]";
+        for (int wait : new int[]{5, 30, 58}) {
+            list.add(new Shot("upd_riposte_cooldown_" + wait, riposteSword, null, CameraType.FIRST_PERSON, true, () -> {
+                if (mc.player != null) CombatClientPoses.handlePacket(new com.craisinlord.fightclub.combat.CombatPosePayload(
+                        mc.player.getId(), com.craisinlord.fightclub.combat.CombatPosePayload.RIPOSTE));
+            }, wait));
+        }
+        list.add(new Shot("upd_tooltip_mace", "minecraft:iron_sword", null, CameraType.FIRST_PERSON, true, () -> {
+            com.craisinlord.fightclub.combat.CombatTooltips.setShiftSupplier(() -> true);
+            mc.setScreen(new TooltipScreen(stack("minecraft:mace"), stack("minecraft:trident")));
+        }, 4));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void fpHold(float[] rot) {
+        try {
+            java.lang.reflect.Field field = CombatPoseConfig.class.getDeclaredField("poses");
+            field.setAccessible(true);
+            java.util.Map<CombatPose, CombatPoseConfig.Pose> map = new java.util.EnumMap<>((java.util.Map<CombatPose, CombatPoseConfig.Pose>) field.get(null));
+            map.put(CombatPose.LONGSWORD_HOLD, new CombatPoseConfig.Pose(new org.joml.Vector3f(), new org.joml.Vector3f(rot[0], rot[1], rot[2]), 1.0F, 1.0F, 0.0F, 0.0F));
+            field.set(null, map);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void oneHand(float[] item) {
+        try {
+            java.lang.reflect.Field field = CombatPoseConfig.class.getDeclaredField("armPoses");
+            field.setAccessible(true);
+            java.util.Map<CombatPose, CombatPoseConfig.ArmPose> map = new java.util.EnumMap<>((java.util.Map<CombatPose, CombatPoseConfig.ArmPose>) field.get(null));
+            map.put(CombatPose.LONGSWORD_ONE_HAND, new CombatPoseConfig.ArmPose(null, null, 0.0F, 0.0F, new org.joml.Vector3f(item[0], item[1], item[2])));
+            field.set(null, map);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static void serverCommand(Minecraft mc, String command) {
+        net.minecraft.server.MinecraftServer server = mc.getSingleplayerServer();
+        if (server != null) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), command));
     }
 
     private static Runnable pose(CombatPose pose) {

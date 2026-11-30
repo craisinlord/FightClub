@@ -81,6 +81,9 @@ public final class CombatWeaponItem extends Item {
         if (hand == InteractionHand.MAIN_HAND && CombatWeapons.isShield(player.getOffhandItem())) return InteractionResult.PASS;
         if (weapon.equals("dagger") || weapon.equals("spear")) {
             player.startUsingItem(hand);
+            if (canThrow(material, weapon) && weapon.equals("dagger") && !player.level().isClientSide()) {
+                player.level().playSound(null, player, CombatSounds.DAGGER_CHARGE, SoundSource.PLAYERS, 1.0f, 0.95f + player.getRandom().nextFloat() * 0.1f);
+            }
             return InteractionResult.CONSUME;
         }
         if (weapon.equals("longsword") && hand == InteractionHand.MAIN_HAND && LongswordSpin.hasSpin(player.getItemInHand(hand))

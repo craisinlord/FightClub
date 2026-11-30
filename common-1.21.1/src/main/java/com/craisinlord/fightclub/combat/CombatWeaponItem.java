@@ -68,6 +68,9 @@ public class CombatWeaponItem extends SwordItem {
             ItemStack stack = player.getItemInHand(hand);
             if (stack.isDamageableItem() && stack.getDamageValue() >= stack.getMaxDamage() - 1) return InteractionResultHolder.fail(stack);
             player.startUsingItem(hand);
+            if (weapon.equals("dagger") && !player.level().isClientSide) {
+                player.level().playSound(null, player, CombatSounds.DAGGER_CHARGE, SoundSource.PLAYERS, 1.0f, 0.95f + player.getRandom().nextFloat() * 0.1f);
+            }
             return InteractionResultHolder.consume(stack);
         }
         if (weapon.equals("longsword") && hand == InteractionHand.MAIN_HAND && LongswordSpin.hasSpin(player.getItemInHand(hand))

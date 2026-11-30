@@ -37,7 +37,10 @@ public record WeaponSpec(
         int hitStreakMaxStacks,
         int hitStreakWindowTicks,
         float throwDamage,
-        float bashPlayerKnockback
+        float bashPlayerKnockback,
+        float concussiveKnockback,
+        float dualWieldSpeedBonus,
+        float dualBlockingDamageMultiplier
 ) {
     public static final float DEFAULT_POUNCE_RANGE = 6.0f;
     public static final float DEFAULT_POUNCE_ANGLE = 30.0f;
@@ -46,6 +49,9 @@ public record WeaponSpec(
     public static final int DEFAULT_HIT_STREAK_WINDOW = 30;
     public static final int DEFAULT_BASH_HIT_COOLDOWN = 60;
     public static final float DEFAULT_BASH_PLAYER_KNOCKBACK = 0.6f;
+    public static final float DEFAULT_CONCUSSIVE_KNOCKBACK = 0.1f;
+    public static final float DEFAULT_DUAL_WIELD_SPEED_BONUS = 0.15f;
+    public static final float DEFAULT_DUAL_BLOCKING_DAMAGE_MULTIPLIER = 0.3f;
     public static final float DEFAULT_THROW_DAMAGE_MULTIPLIER = 2.0f;
 
     public enum AttackStyle { SWEEP, THRUST, IMPACT, SINGLE_TARGET }
@@ -101,6 +107,12 @@ public record WeaponSpec(
                 ? integer(id, json, "bash_hit_cooldown_ticks", 0, 20 * 60) : DEFAULT_BASH_HIT_COOLDOWN;
         float bashPlayerKnockback = json.has("bash_player_knockback")
                 ? number(id, json, "bash_player_knockback", 0.0f, 100.0f) : DEFAULT_BASH_PLAYER_KNOCKBACK;
+        float concussiveKnockback = json.has("concussive_knockback")
+                ? number(id, json, "concussive_knockback", 0.0f, 10.0f) : DEFAULT_CONCUSSIVE_KNOCKBACK;
+        float dualWieldSpeedBonus = json.has("dual_wield_speed_bonus")
+                ? number(id, json, "dual_wield_speed_bonus", 0.0f, 10.0f) : DEFAULT_DUAL_WIELD_SPEED_BONUS;
+        float dualBlockingMultiplier = json.has("dual_blocking_damage_multiplier")
+                ? number(id, json, "dual_blocking_damage_multiplier", 0.0f, 1.0f) : DEFAULT_DUAL_BLOCKING_DAMAGE_MULTIPLIER;
 
         if (blocking && blockingMultiplier >= 1.0f) {
             throw new JsonParseException(id + ": blocking_damage_multiplier must reduce damage when blocking is enabled");
@@ -112,7 +124,8 @@ public record WeaponSpec(
                 sweepAngle, thrustWidth, penetration, criticalHits, offhandMultiplier, chargeTicks, throwChargeTicks,
                 chargeDamage, chargeKnockback, recoveryTicks, blocking, blockingAngle,
                 blockingMultiplier, throwing, throwVelocity, throwRange, pounceRange, pounceAngle,
-                bashHitCooldown, spinRadius, spinCooldown, streakBonus, streakStacks, streakWindow, throwDamage, bashPlayerKnockback);
+                bashHitCooldown, spinRadius, spinCooldown, streakBonus, streakStacks, streakWindow, throwDamage, bashPlayerKnockback, concussiveKnockback,
+                dualWieldSpeedBonus, dualBlockingMultiplier);
     }
 
     public JsonObject toJson() {
@@ -150,6 +163,9 @@ public record WeaponSpec(
         json.addProperty("hit_streak_window_ticks", hitStreakWindowTicks);
         json.addProperty("throw_damage", throwDamage);
         json.addProperty("bash_player_knockback", bashPlayerKnockback);
+        json.addProperty("concussive_knockback", concussiveKnockback);
+        json.addProperty("dual_wield_speed_bonus", dualWieldSpeedBonus);
+        json.addProperty("dual_blocking_damage_multiplier", dualBlockingDamageMultiplier);
         return json;
     }
 

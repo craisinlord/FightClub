@@ -37,6 +37,10 @@ public final class WeaponSpecBuilder {
     public WeaponSpecBuilder recoveryTicks(int value) { return set("recovery_ticks", value); }
     public WeaponSpecBuilder bashHitCooldownTicks(int value) { return set("bash_hit_cooldown_ticks", value); }
     public WeaponSpecBuilder bashPlayerKnockback(double value) { return set("bash_player_knockback", value); }
+    public WeaponSpecBuilder concussiveKnockback(double value) { return set("concussive_knockback", value); }
+    public WeaponSpecBuilder dualWield(double speedBonus, double blockingDamageMultiplier) {
+        return set("dual_wield_speed_bonus", speedBonus).set("dual_blocking_damage_multiplier", blockingDamageMultiplier);
+    }
     public WeaponSpecBuilder throwing(boolean enabled, float velocity, float range) {
         return set("throwing", enabled).set("throw_velocity", velocity).set("throw_range", range);
     }

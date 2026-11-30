@@ -126,6 +126,9 @@ public final class DevEnchantTest {
         t = relentlessPhase(server, t + 10);
         t = concussivePhase(server, t + 10);
         t = cyclonePhase(server, t + 10);
+        t = backstabPhase(server, t + 10);
+        t = maceChargePhase(server, t + 10);
+        t = dualWieldPhase(server, t + 10);
         t = auditPhase(mc, server, t + 10);
 
         STEPS.put(t + 20, () -> {
@@ -136,7 +139,7 @@ public final class DevEnchantTest {
     }
 
     private static void registryChecks(MinecraftServer server) {
-        String[] ids = {"skewer", "reach", "riposte", "cyclone", "relentless", "concussive"};
+        String[] ids = {"skewer", "reach", "riposte", "backstab", "cyclone", "relentless", "concussive"};
         for (String id : ids) {
             Holder<Enchantment> holder = ench(server, fc(id));
             expect(id + " is registered", holder != null);
@@ -152,6 +155,9 @@ public final class DevEnchantTest {
         supports(server, "riposte", sword, true);
         supports(server, "riposte", longsword, false);
         supports(server, "riposte", dagger, false);
+        supports(server, "backstab", dagger, true);
+        supports(server, "backstab", sword, false);
+        supports(server, "backstab", longsword, false);
         supports(server, "cyclone", longsword, true);
         supports(server, "cyclone", sword, false);
         supports(server, "relentless", Items.MACE, true);
@@ -159,12 +165,23 @@ public final class DevEnchantTest {
         supports(server, "concussive", Items.SHIELD, true);
         supports(server, "concussive", sword, false);
 
-        compatible(server, fc("reach"), Enchantments.RIPTIDE, false);
+        compatible(server, fc("reach"), Enchantments.RIPTIDE, true);
+        compatible(server, Enchantments.RIPTIDE, fc("reach"), true);
         compatible(server, fc("reach"), Enchantments.LOYALTY, true);
-        compatible(server, fc("cyclone"), Enchantments.SWEEPING_EDGE, false);
-        compatible(server, Enchantments.SWEEPING_EDGE, fc("cyclone"), false);
+        compatible(server, fc("cyclone"), Enchantments.SWEEPING_EDGE, true);
+        compatible(server, Enchantments.SWEEPING_EDGE, fc("cyclone"), true);
         compatible(server, fc("relentless"), Enchantments.DENSITY, false);
+        compatible(server, Enchantments.DENSITY, fc("relentless"), false);
+        compatible(server, fc("relentless"), Enchantments.SMITE, true);
+        compatible(server, fc("relentless"), Enchantments.BANE_OF_ARTHROPODS, true);
+        compatible(server, fc("relentless"), Enchantments.BREACH, true);
+        compatible(server, Enchantments.BREACH, fc("relentless"), true);
         compatible(server, fc("relentless"), Enchantments.WIND_BURST, true);
+        compatible(server, Enchantments.DENSITY, Enchantments.BREACH, false);
+        compatible(server, fc("backstab"), Enchantments.SHARPNESS, true);
+        compatible(server, fc("backstab"), Enchantments.LOYALTY, true);
+        expect("the mace is a charge weapon", com.craisinlord.fightclub.combat.CombatChargeState.isChargeWeapon(Items.MACE));
+        expect("the mace charge takes 20 ticks", com.craisinlord.fightclub.combat.CombatChargeState.chargeTicksFor(Items.MACE) == 20);
         compatible(server, fc("skewer"), Enchantments.IMPALING, true);
         compatible(server, fc("skewer"), Enchantments.LOYALTY, true);
         compatible(server, fc("skewer"), Enchantments.RIPTIDE, true);
@@ -184,7 +201,11 @@ public final class DevEnchantTest {
         String skewer = tooltip(mc, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(clientEnch(mc, fc("skewer")), 2)));
         expect("skewer book shows its description", skewer.contains("pierce through"));
         String edge = tooltip(mc, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(clientEnch(mc, Enchantments.SWEEPING_EDGE), 1)));
-        expect("sweeping edge book mentions cyclone", edge.contains("Cyclone"));
+        expect("sweeping edge book no longer mentions cyclone", !edge.contains("Cyclone"));
+        String backstab = tooltip(mc, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(clientEnch(mc, fc("backstab")), 1)));
+        expect("backstab book shows its description (" + backstab + ")", backstab.contains("from behind"));
+        String mace = tooltip(mc, new ItemStack(Items.MACE));
+        expect("mace tooltip mentions the charged smash (" + mace + ")", mace.contains("charge a smash"));
         String sharp = tooltip(mc, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(clientEnch(mc, Enchantments.SHARPNESS), 1)));
         expect("vanilla sharpness book gets no description line (" + sharp + " / " + skewer + ")", sharp.split(" \\| ").length + 1 == skewer.split(" \\| ").length);
     }
@@ -319,7 +340,7 @@ public final class DevEnchantTest {
             expect("a parry opens the riposte window", CombatEnchantments.riposteReady(player));
             float hit = melee(server, "riposte_hit");
             float base = VALUES.get("riposte_base");
-            expect("riposte III hit is x1.6 and a crit, about x2.4 (base " + base + ", riposte " + hit + ")", near(hit / base, 2.4F, 0.05F));
+            expect("riposte III hit is x2.5 and a crit, about x3.75 (base " + base + ", riposte " + hit + ")", near(hit / base, 3.75F, 0.05F));
             expect("the riposte window is used up by the hit", !CombatEnchantments.riposteReady(player));
         }));
         STEPS.put(t += 2, () -> onServer(server, () -> moveTo(server, 126)));
@@ -330,10 +351,122 @@ public final class DevEnchantTest {
         STEPS.put(t += 2, () -> onServer(server, () -> {
             ServerPlayer player = player(server);
             CombatVanillaRules.playSwordBlockEffects(player, DUMMIES.get("riposte_after"));
+            expect("a second parry within 3 seconds doesn't open another riposte", !CombatEnchantments.riposteReady(player));
+        }));
+        STEPS.put(t += 65, () -> onServer(server, () -> {
+            ServerPlayer player = player(server);
+            CombatVanillaRules.playSwordBlockEffects(player, DUMMIES.get("riposte_after"));
+            expect("a parry after the 3 second cooldown opens a riposte again", CombatEnchantments.riposteReady(player));
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
             expect("switching weapons cancels the riposte window", !CombatEnchantments.riposteReady(player));
         }));
         return t;
+    }
+
+    private static int backstabPhase(MinecraftServer server, int t) {
+        STEPS.put(t, () -> onServer(server, () -> {
+            ServerPlayer player = reset(server, 240, enchanted(server, new ItemStack(item("fight_club:iron_dagger")), fc("backstab"), 3));
+            DUMMIES.put("backstab_front", facing(dummy(player, EntityType.PIG, 0, 1.5), 180.0F));
+            DUMMIES.put("backstab_back", facing(dummy(player, EntityType.PIG, 8, 1.5), 0.0F));
+            DUMMIES.put("backstab_side", facing(dummy(player, EntityType.PIG, 16, 1.5), 90.0F));
+            DUMMIES.put("backstab_plain", facing(dummy(player, EntityType.PIG, 24, 1.5), 0.0F));
+            LivingEntity probe = DUMMIES.get("backstab_back");
+            net.minecraft.world.phys.Vec3 at = probe.position();
+            expect("backstab counts an attacker 50 degrees off the back as behind", CombatEnchantments.behind(probe, at.add(Math.sin(Math.toRadians(50)), 0, -Math.cos(Math.toRadians(50)))));
+            expect("backstab doesn't count an attacker 60 degrees off the back", !CombatEnchantments.behind(probe, at.add(Math.sin(Math.toRadians(60)), 0, -Math.cos(Math.toRadians(60)))));
+            expect("backstab doesn't count an attacker in front", !CombatEnchantments.behind(probe, at.add(0, 0, 2)));
+        }));
+        STEPS.put(t += 4, () -> onServer(server, () -> VALUES.put("backstab_front", melee(server, "backstab_front"))));
+        STEPS.put(t += 2, () -> onServer(server, () -> moveTo(server, 248)));
+        STEPS.put(t += 4, () -> onServer(server, () -> VALUES.put("backstab_back", melee(server, "backstab_back"))));
+        STEPS.put(t += 2, () -> onServer(server, () -> moveTo(server, 256)));
+        STEPS.put(t += 4, () -> onServer(server, () -> VALUES.put("backstab_side", melee(server, "backstab_side"))));
+        STEPS.put(t += 2, () -> onServer(server, () -> {
+            moveTo(server, 264);
+            player(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("fight_club:iron_dagger")));
+        }));
+        STEPS.put(t += 4, () -> onServer(server, () -> {
+            float plain = melee(server, "backstab_plain");
+            float front = VALUES.get("backstab_front"), back = VALUES.get("backstab_back"), side = VALUES.get("backstab_side");
+            expect("backstab III from behind is x1.9 (front " + front + ", behind " + back + ")", front > 0 && near(back / front, 1.9F, 0.05F));
+            expect("backstab gives no bonus from the side (front " + front + ", side " + side + ")", near(side, front));
+            expect("a plain dagger from behind gets no bonus (front " + front + ", plain " + plain + ")", near(plain, front));
+        }));
+        return t;
+    }
+
+    private static int maceChargePhase(MinecraftServer server, int t) {
+        STEPS.put(t, () -> onServer(server, () -> {
+            ServerPlayer player = reset(server, 280, new ItemStack(Items.MACE));
+            DUMMIES.put("slam_a", dummy(player, EntityType.PIG, 0, 1.5));
+            DUMMIES.put("slam_b", dummy(player, EntityType.PIG, 1.2, 2.0));
+            DUMMIES.put("slam_c", dummy(player, EntityType.PIG, -1.2, 2.0));
+            DUMMIES.put("slam_far", dummy(player, EntityType.PIG, 0, 5.0));
+        }));
+        STEPS.put(t += 4, () -> onServer(server, () -> {
+            ServerPlayer player = player(server);
+            player.setYRot(0.0F);
+            player.setXRot(20.0F);
+            expect("the player stands on the ground for the slam", player.onGround());
+            com.craisinlord.fightclub.combat.MaceCharge.release(player);
+            float a = lost("slam_a"), b = lost("slam_b"), c = lost("slam_c"), far = lost("slam_far");
+            log("mace slam: a " + a + " b " + b + " c " + c + " far " + far);
+            expect("ground slam hits every mob around the landing spot for about 10 (" + a + ", " + b + ", " + c + ")", near(a, 10.0F, 0.02F) && near(b, 10.0F, 0.02F) && near(c, 10.0F, 0.02F));
+            expect("ground slam misses a mob 5 blocks away (" + far + ")", far <= 0.0F);
+            expect("ground slam puts the mace on recovery", player.getCooldowns().isOnCooldown(Items.MACE));
+            DUMMIES.put("air_target", dummy(player, EntityType.PIG, 8, 1.5));
+            DUMMIES.put("air_side", dummy(player, EntityType.PIG, 12, 1.5));
+        }));
+        STEPS.put(t += 2, () -> onServer(server, () -> {
+            run(server, String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f 0.5 0 50", 288.5, Y + 2.5));
+            player(server).getCooldowns().removeCooldown(Items.MACE);
+            com.craisinlord.fightclub.combat.CombatRecovery.clear(player(server));
+        }));
+        STEPS.put(t += 2, () -> onServer(server, () -> {
+            ServerPlayer player = player(server);
+            player.fallDistance = 5.0F;
+            player.setOnGround(false);
+            com.craisinlord.fightclub.combat.MaceCharge.release(player);
+            float hit = lost("air_target"), side = lost("air_side");
+            log("mace air smash: target " + hit + " side " + side);
+            expect("a charged mace released while falling smashes the mob in front and below (" + hit + ")", hit > 15.0F);
+            expect("the air smash only hits one mob directly (" + side + ")", side < hit);
+        }));
+        return t;
+    }
+
+    private static int dualWieldPhase(MinecraftServer server, int t) {
+        STEPS.put(t, () -> onServer(server, () -> {
+            ServerPlayer player = reset(server, 300, new ItemStack(Items.IRON_SWORD));
+            CombatVanillaRules.applyLongswordRules(player);
+            VALUES.put("single_speed", (float) player.getAttributeValue(Attributes.ATTACK_SPEED));
+            player.startUsingItem(InteractionHand.MAIN_HAND);
+            expect("a single sword blocks 40% (multiplier " + CombatVanillaRules.swordBlockDamageMultiplier(player) + ")", near(CombatVanillaRules.swordBlockDamageMultiplier(player), 0.6F));
+            player.stopUsingItem();
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.DIAMOND_SWORD));
+            expect("two swords count as dual wielding", CombatVanillaRules.dualWielding(player));
+            CombatVanillaRules.applyLongswordRules(player);
+            float dual = (float) player.getAttributeValue(Attributes.ATTACK_SPEED), single = VALUES.get("single_speed");
+            expect("dual wielding attacks 15% faster (" + single + " -> " + dual + ")", near(dual / single, 1.15F, 0.01F));
+            player.startUsingItem(InteractionHand.MAIN_HAND);
+            expect("crossed swords block 70% (multiplier " + CombatVanillaRules.swordBlockDamageMultiplier(player) + ")", near(CombatVanillaRules.swordBlockDamageMultiplier(player), 0.3F));
+            player.stopUsingItem();
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+            expect("a sword and a shield aren't dual wielding", !CombatVanillaRules.dualWielding(player));
+            CombatVanillaRules.applyLongswordRules(player);
+            expect("the dual wield speed bonus goes away with one sword (" + player.getAttributeValue(Attributes.ATTACK_SPEED) + ")", near((float) player.getAttributeValue(Attributes.ATTACK_SPEED), single));
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        }));
+        return t + 2;
+    }
+
+    private static LivingEntity facing(LivingEntity mob, float yaw) {
+        mob.setYRot(yaw);
+        mob.yRotO = yaw;
+        mob.setYBodyRot(yaw);
+        mob.yBodyRotO = yaw;
+        mob.setYHeadRot(yaw);
+        return mob;
     }
 
     private static int relentlessPhase(MinecraftServer server, int t) {
@@ -357,20 +490,23 @@ public final class DevEnchantTest {
     }
 
     private static int concussivePhase(MinecraftServer server, int t) {
-        t = bashCase(server, t, "plain shield", 130, 0);
-        t = bashCase(server, t + 200, "concussive II shield", 140, 2);
-        STEPS.put(t += 1, () -> {
+        t = bashCase(server, t, "plain shield", 130, 0, 0.0);
+        t = bashCase(server, t + 200, "concussive II shield", 140, 2, 0.0);
+        t = bashCase(server, t + 200, "plain shield vs half knockback resistance", 145, 0, 0.5);
+        STEPS.put(t += 5, () -> {
             float plain = VALUES.getOrDefault("plain shield knockback", 0.0F), concussive = VALUES.getOrDefault("concussive II shield knockback", 0.0F);
-            expect("concussive II bash knocks back about 2x as far (plain " + plain + ", concussive " + concussive + ")", plain > 0 && concussive / plain > 1.7F && concussive / plain < 2.1F);
+            float resisted = VALUES.getOrDefault("plain shield vs half knockback resistance knockback", 0.0F);
+            expect("concussive II bash knocks back about 1.2x as far (plain " + plain + ", concussive " + concussive + ")", plain > 0 && concussive / plain > 1.15F && concussive / plain < 1.25F);
+            expect("bash knockback is halved by 0.5 knockback resistance (plain " + plain + ", resisted " + resisted + ")", plain > 0 && resisted / plain > 0.45F && resisted / plain < 0.55F);
         });
         return t;
     }
 
-    private static int bashCase(MinecraftServer server, int t, String name, double x, int level) {
+    private static int bashCase(MinecraftServer server, int t, String name, double x, int level, double resistance) {
         STEPS.put(t, () -> onServer(server, () -> {
             ServerPlayer player = reset(server, x, enchanted(server, new ItemStack(Items.SHIELD), fc("concussive"), level));
             LivingEntity pig = dummy(player, EntityType.PIG, 0, 1.5);
-            pig.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.0);
+            pig.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(resistance);
             DUMMIES.put(name, pig);
             player.startUsingItem(InteractionHand.MAIN_HAND);
         }));
@@ -457,7 +593,7 @@ public final class DevEnchantTest {
             ServerPlayer player = player(server);
             CombatVanillaRules.playSwordBlockEffects(player, DUMMIES.get("weak_riposte"));
             float hit = weakMelee(server, "weak_riposte"), base = VALUES.get("weak_base");
-            expect("riposte III on an uncharged swing is x1.6 with no crit (base " + base + ", riposte " + hit + ")", base > 0 && near(hit / base, 1.6F, 0.05F));
+            expect("riposte III on an uncharged swing is x2.5 with no crit (base " + base + ", riposte " + hit + ")", base > 0 && near(hit / base, 2.5F, 0.05F));
         }));
         return t;
     }

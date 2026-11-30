@@ -98,12 +98,12 @@ public final class CombatTooltips {
         boolean charge = on(CombatConfig.CHARGED_ATTACKS);
         boolean toss = CombatConfig.throwing(kind);
         switch (kind) {
-            case "sword" -> { if (on(CombatConfig.SWORD_BLOCKING)) parts.add("block"); }
+            case "sword" -> { if (on(CombatConfig.SWORD_BLOCKING)) parts.add("block"); if (on(CombatConfig.DUAL_WIELDING)) parts.add("dual"); }
             case "longsword" -> { if (on(CombatConfig.LONGSWORD_SPIN)) parts.add("spin"); if (on(CombatConfig.LONGSWORD_OFFHAND)) parts.add("offhand"); }
             case "spear" -> { if (charge) parts.add(toss ? "charge" : "charge_use"); if (toss) parts.add("throw"); }
             case "dagger" -> { if (charge) parts.add(toss ? "stab" : "stab_use"); if (toss) parts.add("throw"); }
             case "trident" -> { if (charge) parts.add("charge"); parts.add("throw"); }
-            case "mace" -> { if (on(CombatConfig.MACE_HIT_STREAK)) parts.add("streak"); }
+            case "mace" -> { if (charge && on(CombatConfig.MACE_CHARGE)) parts.add("smash"); if (on(CombatConfig.MACE_HIT_STREAK)) parts.add("streak"); }
             case "shield" -> { if (on(CombatConfig.SHIELD_BASH)) parts.add("bash"); }
             case "axe" -> parts.add("shields");
             default -> { }
@@ -126,7 +126,12 @@ public final class CombatTooltips {
         if (spec.blocking() && !shield && on(CombatConfig.SWORD_BLOCKING)) {
             lines.add(stat("block", Math.round((1.0F - spec.blockingDamageMultiplier()) * 100.0F)));
         }
-        if (spec.chargeTicks() > 0 && spec.chargeDamage() > 0.0F && on(CombatConfig.CHARGED_ATTACKS)) {
+        if ("sword".equals(kind) && on(CombatConfig.DUAL_WIELDING)) {
+            lines.add(stat("dual", Math.round(spec.dualWieldSpeedBonus() * 100.0F),
+                    Math.round((1.0F - (spec.blocking() && on(CombatConfig.SWORD_BLOCKING) ? spec.dualBlockingDamageMultiplier() : 1.0F)) * 100.0F)));
+        }
+        if (spec.chargeTicks() > 0 && spec.chargeDamage() > 0.0F && on(CombatConfig.CHARGED_ATTACKS)
+                && (!"mace".equals(kind) || on(CombatConfig.MACE_CHARGE))) {
             lines.add(stat("charge", number(CombatWeapons.chargeDamage(stack, spec)), seconds(spec.chargeTicks())));
         }
         if (spec.recoveryTicks() > 0) {

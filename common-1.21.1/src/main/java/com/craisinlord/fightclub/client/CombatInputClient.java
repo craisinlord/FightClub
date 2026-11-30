@@ -225,7 +225,8 @@ public final class CombatInputClient {
                     if (target == null && !useKeyCharge) queueTap(client, player);
                 } else {
                     stopCharging(-1);
-                    if (!down && !useKeyCharge && stack.getItem() == chargeItemBefore && CombatChargeState.isDagger(stack.getItem())) queueTap(client, player);
+                    if (!down && !useKeyCharge && stack.getItem() == chargeItemBefore
+                            && (CombatChargeState.isDagger(stack.getItem()) || (CombatWeapons.isMace(stack.getItem()) && !full))) queueTap(client, player);
                 }
             }
         } else if (waitForRelease) {

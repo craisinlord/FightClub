@@ -219,7 +219,7 @@ public final class CombatInputClient {
                 LivingEntity pounce = released && dagger ? lockTarget : null;
                 stopCharging(pounce == null ? -1 : pounce.getId());
                 if (pounce != null) PounceClient.start(player, pounce);
-                else if (letGo && dagger && !useKeyCharge) queueTap(client, player);
+                else if (letGo && !useKeyCharge && (dagger || (CombatWeapons.isMace(stack.getItem()) && !full))) queueTap(client, player);
                 lockTarget = null;
             }
         } else if (waitForRelease) {

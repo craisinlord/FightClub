@@ -146,7 +146,8 @@ public abstract class CombatProjectile extends ThrowableProjectile implements It
                     LivingEntity thrower = getOwner() instanceof LivingEntity owner ? owner : null;
                     boolean hurt = com.craisinlord.fightclub.compat.CompatAbilities.hurtThrown(thrower, getItem(),
                             () -> living.hurt(damageSources().thrown(this, getOwner()),
-                                    com.craisinlord.fightclub.compat.CompatAbilities.thrownDamage(getItem(), projectileDamage())));
+                                    com.craisinlord.fightclub.compat.CompatAbilities.thrownDamage(getItem(), projectileDamage())
+                                            * CombatEnchantments.backstab(getItem(), living, position().subtract(getDeltaMovement().scale(4.0D)))));
                     if (hurt && thrower != null && thrower != living) {
                         com.craisinlord.fightclub.compat.CompatAbilities.onHit(getItem(), living, thrower,
                                 com.craisinlord.fightclub.compat.CompatAbilities.Hit.THROWN);

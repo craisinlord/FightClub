@@ -4,7 +4,7 @@
     "translate": "enchantment.fight_club.relentless"
   },
   "effects": {},
-  "exclusive_set": "#minecraft:exclusive_set/damage",
+  "exclusive_set": "#fight_club:exclusive_set/relentless",
   "max_cost": {
     "base": 35,
     "per_level_above_first": 9

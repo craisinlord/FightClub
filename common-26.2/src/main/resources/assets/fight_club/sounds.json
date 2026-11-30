@@ -111,6 +111,14 @@
       { "name": "fight_club:weapon/dagger/throw4" }
     ]
   },
+  "weapon.dagger.charge": {
+    "subtitle": "subtitles.fight_club.weapon.dagger_charge",
+    "sounds": [
+      { "name": "fight_club:weapon/dagger/charge1" },
+      { "name": "fight_club:weapon/dagger/charge2" },
+      { "name": "fight_club:weapon/dagger/charge3" }
+    ]
+  },
   "weapon.spear.throw": {
     "subtitle": "subtitles.fight_club.weapon.spear_throw",
     "sounds": [

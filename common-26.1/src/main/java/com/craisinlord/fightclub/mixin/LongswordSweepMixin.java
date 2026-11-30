@@ -20,6 +20,7 @@ public abstract class LongswordSweepMixin {
     private void fightClub$recordStrength(Entity target, CallbackInfo ci) {
         Player player = (Player) (Object) this;
         fightClub$sweepStrength = player.level() instanceof ServerLevel && LongswordSpin.sweepsArc(player)
+                && !com.craisinlord.fightclub.combat.MaceCharge.slamming()
                 ? player.getAttackStrengthScale(0.5F) : -1.0F;
     }
 

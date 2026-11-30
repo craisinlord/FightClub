@@ -25,6 +25,7 @@ public final class CombatSounds {
     public static final SoundEvent CHARGE_HIT = create("weapon.charge.hit");
     public static final SoundEvent DAGGER_CHARGED_STAB = create("weapon.dagger.charged_stab");
     public static final SoundEvent DAGGER_THROW = create("weapon.dagger.throw");
+    public static final SoundEvent DAGGER_CHARGE = create("weapon.dagger.charge");
     public static final SoundEvent SPEAR_THROW = create("weapon.spear.throw");
     public static final SoundEvent SPEAR_LAND = create("weapon.spear.land");
     public static final SoundEvent PROJECTILE_HIT = create("weapon.projectile.hit");

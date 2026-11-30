@@ -120,6 +120,10 @@ public abstract class ItemInHandRendererMixin {
             if (kind.hasRecovery()) {
                 dip = fightClub$smooth(player.getCooldowns().getCooldownPercent(stack, partialTick));
             }
+        } else if (view != null && view.pose() == CombatPose.SWORD_BLOCK_DUAL && kind == WeaponKind.SWORD) {
+            pose = CombatPose.SWORD_BLOCK_DUAL;
+            held = view.amount();
+            recoil = view.recoil();
         }
         if (view != null && kind == WeaponKind.SHIELD && usingThisHand) bash = view.bash();
         float spin = view != null && mainHand && kind == WeaponKind.LONGSWORD ? view.spin() : 0.0F;
@@ -133,7 +137,9 @@ public abstract class ItemInHandRendererMixin {
         boolean thrustStab = kind.thrusts() && mainHand && !BetterCombatCompat.isLoaded();
         boolean customSwing = (swingStyle != CombatPose.NONE || thrustStab) && swingProgress > 0.0F;
 
-        if (held <= 0.0F && recoil <= 0.0F && bash <= 0.0F && dip <= 0.0F && spin <= 0.0F && !customSwing) return;
+        float hold = mainHand && kind == WeaponKind.LONGSWORD && !usingThisHand && held <= 0.0F ? fightClub$holdWeight(swingProgress, spin) : 0.0F;
+
+        if (held <= 0.0F && recoil <= 0.0F && bash <= 0.0F && dip <= 0.0F && spin <= 0.0F && !customSwing && hold <= 0.0F) return;
         if (usingThisHand && pose == CombatPose.NONE && bash <= 0.0F) return;
         boolean vanillaStab = (kind == WeaponKind.SPEAR || thrustStab) && held <= 0.0F;
 
@@ -178,7 +184,7 @@ public abstract class ItemInHandRendererMixin {
         if (recoil > 0.0F) fightClub$apply(poseStack, side, CombatPoseConfig.get(CombatPose.BLOCK_RECOIL), recoil, 0.0F, 0.0F);
         if (held > 0.0F) {
             CombatPoseConfig.Pose config = CombatPoseConfig.get(pose);
-            float progress = (pose == CombatPose.DAGGER_CHARGE || pose == CombatPose.SPEAR_LOWERED || pose == CombatPose.TRIDENT_LOWERED)
+            float progress = (pose == CombatPose.DAGGER_CHARGE || pose == CombatPose.SPEAR_LOWERED || pose == CombatPose.TRIDENT_LOWERED || pose == CombatPose.MACE_CHARGE)
                     ? CombatInputClient.chargeProgress(Minecraft.getInstance(), partialTick) : 0.0F;
             if (pose == CombatPose.LONGSWORD_SPIN_CHARGE) {
                 progress = com.craisinlord.fightclub.client.LongswordSpinClient.progress(Minecraft.getInstance(), partialTick);
@@ -195,9 +201,13 @@ public abstract class ItemInHandRendererMixin {
                 poseStack.translate(side * shake, shake * 0.6F, 0.0F);
                 fightClub$arc(poseStack, side, config, config.keys().get(0).t(), amount);
             } else {
+                if (!mainHand && pose == CombatPose.SWORD_BLOCK_DUAL) {
+                    fightClub$apply(poseStack, side, CombatPoseConfig.get(CombatPose.SWORD_BLOCK_DUAL_OFF), amount, 0.0F, 0.0F);
+                }
                 fightClub$apply(poseStack, side, config, amount, shake, pop);
             }
         }
+        if (hold > 0.0F) fightClub$apply(poseStack, side, CombatPoseConfig.get(CombatPose.LONGSWORD_HOLD), hold, 0.0F, 0.0F);
         if (dip > 0.0F) fightClub$apply(poseStack, side, CombatPoseConfig.get(CombatPose.RECOVERY_DIP), dip, 0.0F, 0.0F);
         if (bash > 0.0F) fightClub$apply(poseStack, side, CombatPoseConfig.get(CombatPose.SHIELD_BASH), bash, 0.0F, 0.0F);
 
@@ -230,6 +240,13 @@ public abstract class ItemInHandRendererMixin {
         if (side < 0.0F) poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.mulPose(HANDHELD_FIRST_PERSON_INVERSE);
         poseStack.translate(-side * 1.13F / 16.0F, -3.2F / 16.0F, -1.13F / 16.0F);
+    }
+
+    @Unique
+    private static float fightClub$holdWeight(float swingProgress, float spin) {
+        float swing = swingProgress > 0.0F && swingProgress < 1.0F ? Mth.sin(swingProgress * Mth.PI) : 0.0F;
+        float turning = spin > 0.0F && spin < 1.0F ? Mth.sin(spin * Mth.PI) : 0.0F;
+        return (1.0F - swing) * (1.0F - turning);
     }
 
     @Unique

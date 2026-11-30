@@ -40,7 +40,10 @@ public final class FightClubFabricEvents {
                 (payload, context) -> context.server().execute(() ->
                         CombatChargeState.handle(context.player(), payload.action(), payload.target())));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
-            for (var player : server.getPlayerList().getPlayers()) CombatChargeState.tick(player);
+            for (var player : server.getPlayerList().getPlayers()) {
+                CombatVanillaRules.applySpeedRules(player);
+                CombatChargeState.tick(player);
+            }
         });
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack stack = player.getItemInHand(hand);
@@ -64,11 +67,14 @@ public final class FightClubFabricEvents {
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
             if (REDUCED_DAMAGE.get() || !(entity instanceof net.minecraft.world.entity.player.Player player)) return true;
             if (!(source.getDirectEntity() instanceof net.minecraft.world.entity.LivingEntity attacker)
-                    || !CombatVanillaRules.swordBlocks(player, attacker)) return true;
+                    || !CombatVanillaRules.swordBlocks(player, attacker)) {
+                com.craisinlord.fightclub.combat.CombatEnchantments.clear(player);
+                return true;
+            }
             CombatVanillaRules.playSwordBlockEffects(player, attacker);
             REDUCED_DAMAGE.set(true);
             try {
-                entity.hurt(source, amount * CombatVanillaRules.swordBlockDamageMultiplier(player.getUseItem()));
+                entity.hurt(source, amount * CombatVanillaRules.swordBlockDamageMultiplier(player));
             } finally {
                 REDUCED_DAMAGE.set(false);
             }

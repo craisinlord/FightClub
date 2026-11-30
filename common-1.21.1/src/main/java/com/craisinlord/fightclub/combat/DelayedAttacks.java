@@ -37,7 +37,7 @@ public final class DelayedAttacks {
 
     private static int delayTicks(Player player) {
         if (BetterCombatCompat.isLoaded() || !CombatWeapons.isMace(player.getMainHandItem().getItem())) return 0;
-        if (MaceItem.canSmashAttack(player)) return 0;
+        if (MaceItem.canSmashAttack(player) || MaceCharge.slamming()) return 0;
         return MACE_IMPACT_TICKS;
     }
 

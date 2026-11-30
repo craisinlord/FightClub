@@ -33,21 +33,26 @@ public final class CombatEnchantments {
     public static final ResourceKey<Enchantment> CYCLONE = key("cyclone");
     public static final ResourceKey<Enchantment> RELENTLESS = key("relentless");
     public static final ResourceKey<Enchantment> CONCUSSIVE = key("concussive");
+    public static final ResourceKey<Enchantment> BACKSTAB = key("backstab");
     public static final TagKey<Item> THROWING = itemTag("enchantable/throwing");
     public static final TagKey<Item> THRUST = itemTag("enchantable/thrust");
     public static final TagKey<Item> PARRY = itemTag("enchantable/parry");
     public static final TagKey<Item> LONGSWORD = itemTag("enchantable/longsword");
+    public static final TagKey<Item> DAGGER = itemTag("enchantable/dagger");
     public static final float TIDE_BONUS = 3.0F;
     public static final int SHIELD_ENCHANTABILITY = 10;
     public static final double REACH_PER_LEVEL = 0.5D;
     public static final float CYCLONE_EXTRA_DAMAGE = 0.6F;
     private static final int RIPOSTE_TICKS = 30;
-    private static final float RIPOSTE_PER_LEVEL = 0.2F;
+    private static final float RIPOSTE_PER_LEVEL = 0.5F;
+    public static final float BACKSTAB_PER_LEVEL = 0.3F;
+    public static final float BACKSTAB_ANGLE_DEGREES = 110.0F;
     private static final int CONCUSSIVE_TICKS = 20;
-    private static final double CONCUSSIVE_KNOCKBACK = 0.5D;
 
     private record Riposte(long expireTick, int level, Item item) {}
     private static final Map<UUID, Riposte> RIPOSTES = new ConcurrentHashMap<>();
+    public static final int RIPOSTE_COOLDOWN_TICKS = 60;
+    private static final Map<UUID, Long> RIPOSTE_COOLDOWNS = new ConcurrentHashMap<>();
 
     private CombatEnchantments() {}
 
@@ -80,6 +85,7 @@ public final class CombatEnchantments {
         if (tag.equals(THRUST)) return weapon.equals("spear");
         if (tag.equals(PARRY)) return weapon.equals("sword");
         if (tag.equals(LONGSWORD)) return weapon.equals("longsword");
+        if (tag.equals(DAGGER)) return weapon.equals("dagger");
         return null;
     }
 
@@ -94,16 +100,38 @@ public final class CombatEnchantments {
 
     public static float meleeDamage(LivingEntity attacker, Entity target, float damage) {
         float total = damage + tideBonus(attacker.getMainHandItem(), target);
-        if (!(attacker instanceof Player player) || !(player.level() instanceof ServerLevel)) return total;
+        if (!(attacker instanceof Player player) || !(player.level() instanceof ServerLevel level)) return total;
+        total *= backstab(player.getMainHandItem(), target, player.position());
         Riposte riposte = RIPOSTES.remove(player.getUUID());
         if (riposte == null || !riposteValid(player, riposte)) return total;
         float bonus = 1.0F + RIPOSTE_PER_LEVEL * riposte.level();
+        level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 1.0F, 1.4F);
+        level.sendParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY(0.6D), target.getZ(), 14, 0.3D, 0.3D, 0.3D, 0.25D);
         if (CombatAttacks.capturedStrength(player) > 0.9F && !naturalCrit(player, target)) {
             bonus *= 1.5F;
             player.crit(target);
-            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, player.getSoundSource(), 1.0F, 1.0F);
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, player.getSoundSource(), 1.0F, 1.0F);
         }
         return total * bonus;
+    }
+
+    public static float backstab(ItemStack weapon, Entity target, net.minecraft.world.phys.Vec3 from) {
+        int level = level(weapon, BACKSTAB);
+        if (level <= 0 || !(target instanceof LivingEntity living) || !behind(living, from)) return 1.0F;
+        if (living.level() instanceof ServerLevel server) {
+            server.playSound(null, living.getX(), living.getY(), living.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0F, 0.6F);
+            server.sendParticles(ParticleTypes.SMOKE, living.getX(), living.getY(0.6D), living.getZ(), 10, 0.25D, 0.3D, 0.25D, 0.02D);
+        }
+        return 1.0F + BACKSTAB_PER_LEVEL * level;
+    }
+
+    public static boolean behind(LivingEntity target, net.minecraft.world.phys.Vec3 from) {
+        double dx = from.x - target.getX(), dz = from.z - target.getZ();
+        double length = Math.sqrt(dx * dx + dz * dz);
+        if (length < 1.0E-4D) return false;
+        float yaw = target.yBodyRot * net.minecraft.util.Mth.DEG_TO_RAD;
+        double facing = (-net.minecraft.util.Mth.sin(yaw) * dx + net.minecraft.util.Mth.cos(yaw) * dz) / length;
+        return facing <= -Math.cos(Math.toRadians(BACKSTAB_ANGLE_DEGREES * 0.5D));
     }
 
     private static boolean naturalCrit(Player player, Entity target) {
@@ -117,9 +145,15 @@ public final class CombatEnchantments {
         ItemStack sword = defender.getUseItem().isEmpty() ? defender.getMainHandItem() : defender.getUseItem();
         int riposte = level(sword, RIPOSTE);
         if (riposte <= 0) return;
-        RIPOSTES.put(defender.getUUID(), new Riposte(level.getGameTime() + RIPOSTE_TICKS, riposte, sword.getItem()));
-        level.playSound(null, defender.getX(), defender.getY(), defender.getZ(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 0.5F, 1.8F);
-        level.sendParticles(ParticleTypes.ENCHANTED_HIT, defender.getX(), defender.getY(0.6D), defender.getZ(), 8, 0.3D, 0.3D, 0.3D, 0.1D);
+        long now = level.getGameTime();
+        Long cooldown = RIPOSTE_COOLDOWNS.get(defender.getUUID());
+        if (cooldown != null && now < cooldown) return;
+        RIPOSTE_COOLDOWNS.put(defender.getUUID(), now + RIPOSTE_COOLDOWN_TICKS);
+        RIPOSTES.put(defender.getUUID(), new Riposte(now + RIPOSTE_TICKS, riposte, sword.getItem()));
+        level.playSound(null, defender.getX(), defender.getY(), defender.getZ(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 1.0F, 1.8F);
+        level.playSound(null, defender.getX(), defender.getY(), defender.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.5F, 1.2F);
+        level.sendParticles(ParticleTypes.ENCHANTED_HIT, defender.getX(), defender.getY(0.6D), defender.getZ(), 16, 0.35D, 0.4D, 0.35D, 0.15D);
+        CombatPlatform.sendToPlayer(defender, new CombatPosePayload(defender.getId(), CombatPosePayload.RIPOSTE));
     }
 
     public static boolean riposteReady(Player player) {
@@ -159,6 +193,7 @@ public final class CombatEnchantments {
             struck.resetAttackStrengthTicker();
             CombatPlatform.sendToPlayer(struck, new CombatPosePayload(struck.getId(), CombatPosePayload.STAGGER));
         }
-        return 1.0D + CONCUSSIVE_KNOCKBACK * level;
+        WeaponSpec spec = CombatWeapons.shieldSpec(shield);
+        return 1.0D + (spec == null ? WeaponSpec.DEFAULT_CONCUSSIVE_KNOCKBACK : spec.concussiveKnockback()) * level;
     }
 }

@@ -14,6 +14,7 @@ public final class FightClubDevClient {
             DevCompatTest26.tick(Minecraft.getInstance());
             DevEnchantTest26.tick(Minecraft.getInstance());
             com.craisinlord.fightclub.client.DevFixesTest.tick(Minecraft.getInstance());
+            com.craisinlord.fightclub.client.DevShots.tick(Minecraft.getInstance());
         });
     }
 }

@@ -52,8 +52,24 @@ public final class CombatClientPoses {
                 Minecraft client = Minecraft.getInstance();
                 if (client.player != null && client.player.getId() == payload.entityId()) client.player.resetAttackStrengthTicker();
             }
+            case CombatPosePayload.RIPOSTE -> {
+                Minecraft client = Minecraft.getInstance();
+                if (client.player != null && client.level != null && client.player.getId() == payload.entityId()) {
+                    riposteStart = client.level.getGameTime();
+                }
+            }
             default -> { }
         }
+    }
+
+    private static long riposteStart = Long.MIN_VALUE / 2;
+
+    public static float riposteCooldown(float partialTick) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.level == null) return 0.0F;
+        float elapsed = client.level.getGameTime() - riposteStart + partialTick;
+        float total = com.craisinlord.fightclub.combat.CombatEnchantments.RIPOSTE_COOLDOWN_TICKS;
+        return elapsed < 0.0F || elapsed >= total ? 0.0F : 1.0F - elapsed / total;
     }
 
     public static void playBash(Player player) {
@@ -72,6 +88,7 @@ public final class CombatClientPoses {
     }
 
     public static void clear() {
+        riposteStart = Long.MIN_VALUE / 2;
         SWING_SIDES.clear();
         TRACKS.clear();
         REMOTE_CHARGING.clear();
@@ -122,6 +139,7 @@ public final class CombatClientPoses {
         SwingSide side = SWING_SIDES.computeIfAbsent(player.getId(), id -> new SwingSide());
         boolean swinging = player.swinging && player.swingingArm == net.minecraft.world.InteractionHand.MAIN_HAND;
         WeaponKind kind = WeaponKind.of(player.getMainHandItem());
+        if (swinging && !side.wasSwinging && kind.thrusts()) ThrustStreakParticle.thrust(player);
         if (swinging && !side.wasSwinging && (kind == WeaponKind.LONGSWORD || kind == WeaponKind.MACE)) {
             side.backhand = kind == WeaponKind.LONGSWORD && now - side.lastStart <= BACKHAND_WINDOW_TICKS && !side.backhand;
             side.lastStart = now;
@@ -155,11 +173,12 @@ public final class CombatClientPoses {
         if (charging) {
             if (kind == WeaponKind.DAGGER) return CombatPose.DAGGER_CHARGE;
             if (kind == WeaponKind.TRIDENT) return CombatPose.TRIDENT_LOWERED;
+            if (kind == WeaponKind.MACE) return CombatPose.MACE_CHARGE;
             if (kind == WeaponKind.SPEAR) return CombatPose.NONE;
         }
         if (player.isUsingItem() && player.getUseItem() == main) {
             if (kind == WeaponKind.LONGSWORD) return CombatPose.LONGSWORD_SPIN_CHARGE;
-            if (kind == WeaponKind.SWORD && CombatVanillaRules.isSword(main)) return CombatPose.SWORD_BLOCK;
+            if (kind == WeaponKind.SWORD && CombatVanillaRules.isSword(main)) return CombatVanillaRules.dualWielding(player) ? CombatPose.SWORD_BLOCK_DUAL : CombatPose.SWORD_BLOCK;
             if (kind == WeaponKind.DAGGER) return CombatPose.DAGGER_THROW;
         }
         return CombatPose.NONE;
@@ -294,7 +313,7 @@ public final class CombatClientPoses {
                 if (blend <= 0.0F) shown = CombatPose.NONE;
             }
 
-            if (shown == CombatPose.SWORD_BLOCK && player.hurtTime > lastHurtTime && player.hurtTime > 0) {
+            if ((shown == CombatPose.SWORD_BLOCK || shown == CombatPose.SWORD_BLOCK_DUAL) && player.hurtTime > lastHurtTime && player.hurtTime > 0) {
                 recoilTicks = 0.001F;
             }
             lastHurtTime = player.hurtTime;

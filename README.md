@@ -39,12 +39,12 @@ Fight Club is needed on both the server and the client.
 
 | Weapon | Attack | Hold attack | Right-click | Notes |
 | --- | --- | --- | --- | --- |
-| Sword (vanilla) | Normal swing | | Block frontal attacks | |
+| Sword (vanilla) | Normal swing | | Block frontal attacks (40%) | With a sword in each hand: 15% faster attacks that alternate between the blades, and blocking crosses both swords to stop 70%. |
 | Longsword | Wide, slow horizontal sweep that hits everything in an arc, even when the swing hits only air | | Hold to charge, release a full charge to spin and hit everything around you (then a cooldown) | No critical hits. Slower with anything in the offhand. Short recovery after each hit. The spin also works with Better Combat. |
 | Spear | Long-reach thrust that pierces mobs lined up behind the target | Lower the spear; release to strike harder, or run into a mob to hit it without releasing | Throw | |
 | Dagger | Fast stab | Pounce on the mob nearest your crosshair for a big hit | Throw | The pounce target is outlined while the charge is ready. |
 | Trident (vanilla) | Thrust that pierces like a spear | Lower and charge like a spear | Throw (vanilla) | Unenchanted tridents get Loyalty III. |
-| Mace (vanilla) | Sweeps | | | Each consecutive hit attacks faster (up to 3 stacks); a miss or a pause ends the streak. |
+| Mace (vanilla) | Sweeps | Charge a smash: release on the ground to hit everything in front of you, or while falling to smash the mob in front of or below you | | Each consecutive hit attacks faster (up to 3 stacks); a miss or a pause ends the streak. |
 | Shield (vanilla) | | | Block, within a narrower frontal angle | Press attack while blocking to bash enemies back. |
 
 Charged hits and throws start a short **recovery**: the weapon lowers, the hotbar slot shows a cooldown, and the weapon can't be used until it ends.
@@ -68,10 +68,12 @@ On a server, the server's `[gameplay]` and `[vanilla]` values are sent to every 
 | `gameplay` | `longsword_no_crits` | `true` | Longswords can't land normal critical hits. |
 | `gameplay` | `thrust_penetration` | `true` | Spear and trident thrusts pierce mobs lined up behind the target. |
 | `gameplay` | `data_driven_sweeps` | `true` | Sweeps use each weapon's sweep radius and angle. Off: vanilla sweeps. |
-| `gameplay` | `charged_attacks` | `true` | Spear and trident charges, and dagger pounces. |
+| `gameplay` | `dual_wielding` | `true` | With a sword in each hand, attacks are faster and alternate between the blades, and blocking crosses both swords to stop more damage. |
+| `gameplay` | `charged_attacks` | `true` | Spear and trident charges, dagger pounces and the mace charge. |
 | `gameplay` | `running_charge` | `true` | With a spear or trident lowered, running into a mob strikes it without releasing. |
 | `gameplay` | `weapon_throwing` | `true` | Right-click to throw spears and daggers. |
 | `gameplay` | `longsword_spin` | `true` | Hold right-click with a longsword to charge a spin attack that hits everything around you. |
+| `gameplay` | `mace_charge` | `true` | Hold attack with a mace to charge a smash: release on the ground for a smash around you, or while falling for a smash attack on the mob in front of or below you. |
 | `gameplay` | `mace_hit_streak` | `true` | Consecutive mace hits stack an attack speed bonus; a miss or a pause ends the streak. |
 | `gameplay` | `recovery` | `true` | Special attacks have a short recovery before the weapon can be used again. |
 | `gameplay` | `potion_throw_cooldown` | `true` | Splash and lingering potions get a half-second throw cooldown (half an ender pearl's) so stacked potions can't be spammed. |
@@ -79,7 +81,8 @@ On a server, the server's `[gameplay]` and `[vanilla]` values are sent to every 
 | `vanilla` | `remove_anvil_limit` | `true` | Removes "Too Expensive!". XP costs still rise as in vanilla. |
 | `vanilla` | `potion_stack_size` | `16` | Stack size for potions, splash potions and lingering potions, 1 to 64 (1 = vanilla). Needs a restart. |
 | `client` | `animations` | `true` | Fight Club's weapon poses and attack animations. |
-| `client` | `swing_sounds` | `true` | Swing whooshes for swords, daggers, longswords, axes, maces, spears and tridents. Always off with Better Combat, which has its own. |
+| `client` | `swing_whooshes` | `false` | Whooshes on every swing with a sword, dagger, longsword, axe, mace, spear or trident, hit or miss. Always off with Better Combat, which has its own. |
+| `client` | `swing_through_grass` | `true` | Attacks go through grass, flowers and other blocks you can walk through to hit the mob behind them. |
 | `client` | `charge_indicator` | `true` | Show charge progress on the attack indicator. |
 | `client` | `offhand_placing` | `true` | Out of combat, right-clicking a block with a sword, longsword, spear or dagger places the block in your offhand first (torches and other blocks, plus anything in the `fight_club:offhand_priority` item tag). Keep holding to use the weapon. |
 | `client` | `pounce_outline` | `true` | Outline the mob a charged dagger will pounce on. |
@@ -105,16 +108,19 @@ Every field below is required unless it has a default. A file with a missing fie
 | `thrust_width`, `penetration_count` | 0 to 16, 0 to 64 | Width of a `thrust` and how many mobs behind the target it also hits |
 | `critical_hits` | boolean | Whether jump crits work |
 | `offhand_speed_multiplier` | 0 to 1 | Attack speed multiplier while the offhand holds anything (longswords) |
-| `charge_ticks` | 0 to 1200 | Ticks to hold attack before a charge or pounce is ready (20 ticks = 1 second). Longswords: ticks to hold right-click before a spin is ready (0 disables the spin) |
-| `charge_damage`, `charge_knockback` | 0 to 1000, 0 to 100 | Damage and knockback of a charged hit (longswords: of the spin, pushing outward) |
+| `charge_ticks` | 0 to 1200 | Ticks to hold attack before a charge or pounce is ready (20 ticks = 1 second). Longswords: ticks to hold right-click before a spin is ready (0 disables the spin). Mace: ticks to charge a smash (0 disables the mace charge) |
+| `charge_damage`, `charge_knockback` | 0 to 1000, 0 to 100 | Damage and knockback of a charged hit (longswords: of the spin, pushing outward; mace: of the ground smash, per mob) |
 | `spin_radius`, `spin_cooldown_ticks` | 0 to 16 (default 3), 0 to 1200 (default 60) | Longswords: reach of the spin around the player, and the item cooldown after it |
 | `hit_streak_speed_bonus`, `hit_streak_max_stacks`, `hit_streak_window_ticks` | 0 to 10 (default 0), 0 to 64 (default 0), 0 to 1200 (default 30) | Mace: attack speed bonus per consecutive hit (0.2 = +20%), the stack cap, and how long after the attack cooldown refills a streak waits for the next hit |
 | `recovery_ticks` | 0 to 1200 | Recovery after a special attack |
 | `blocking`, `blocking_angle_degrees`, `blocking_damage_multiplier` | boolean, 0 to 360, 0 to 1 | Blocking cone and the share of damage that gets through. The multiplier must be below 1 when `blocking` is true. |
+| `dual_wield_speed_bonus`, `dual_blocking_damage_multiplier` | 0 to 10 (default 0.15), 0 to 1 (default 0.3) | Swords: attack speed bonus with a sword in each hand (0.15 = +15%), and the share of damage that gets through when blocking with both |
 | `throwing`, `throw_velocity`, `throw_range` | boolean, 0 to 100, 0 to 256 | Throwing. Velocity and range must be above 0 when `throwing` is true. |
 | `throw_charge_ticks` | 0 to 1200, default 0 | Ticks to hold right-click before a throw can be released |
 | `pounce_range`, `pounce_angle_degrees` | 0 to 32 (default 6), 0 to 90 (default 30) | Dagger pounce distance and aiming cone half-angle |
 | `bash_hit_cooldown_ticks` | 0 to 1200, default 60 | Shields: ticks before the next bash after a bash that hits something (blocking is unaffected). A bash that hits nothing only waits `recovery_ticks`. |
+| `bash_player_knockback` | 0 to 100, default 0.6 | Shields: knockback strength a bash gives players. Mobs get `charge_knockback`. Vanilla's own melee knockback is 0.4. |
+| `concussive_knockback` | 0 to 10, default 0.1 | Shields: extra bash knockback per Concussive level, as a fraction of the bash knockback. 0.1 makes Concussive II push 20% further. Knockback resistance still applies. |
 
 For example, this makes iron spears hit harder and throw farther. Copy the bundled file and change what you need, because a datapack file replaces the whole spec rather than merging with it:
 

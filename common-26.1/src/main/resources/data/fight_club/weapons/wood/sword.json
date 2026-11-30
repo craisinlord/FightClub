@@ -17,7 +17,9 @@
   "recovery_ticks": 0,
   "blocking": true,
   "blocking_angle_degrees": 120,
-  "blocking_damage_multiplier": 0.45,
+  "blocking_damage_multiplier": 0.6,
+  "dual_wield_speed_bonus": 0.15,
+  "dual_blocking_damage_multiplier": 0.3,
   "throwing": false,
   "throw_velocity": 0,
   "throw_range": 0

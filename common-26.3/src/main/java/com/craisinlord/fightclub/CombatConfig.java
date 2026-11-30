@@ -18,6 +18,7 @@ public final class CombatConfig {
     private static Path file;
 
     public static final String SWORD_BLOCKING = gameplay("sword_blocking", true, "Right-click with a sword to block frontal attacks.");
+    public static final String DUAL_WIELDING = gameplay("dual_wielding", true, "With a sword in each hand, attacks are faster and alternate between the blades, and blocking crosses both swords to stop more damage (weapons/<material>/sword.json).");
     public static final String SHIELD_BASH = gameplay("shield_bash", true, "Press attack while blocking with a shield to bash enemies back.");
     public static final String NARROW_SHIELD = gameplay("narrow_shield_angle", true, "Shields only block within their blocking angle (weapons/base/shield.json) instead of vanilla's 180 degrees.");
     public static final String LONGSWORD_OFFHAND = gameplay("longsword_offhand_penalty", true, "Longswords attack slower while anything is in the offhand.");
@@ -32,6 +33,7 @@ public final class CombatConfig {
     private static final String LEGACY_THROWING = "weapon_throwing";
     public static final String RECOVERY = gameplay("recovery", true, "Special attacks (charged hits, throws, smashes) have a short recovery before the weapon can be used again.");
     public static final String LONGSWORD_SPIN = gameplay("longsword_spin", true, "Hold right-click with a longsword to charge a spin attack that hits everything around you.");
+    public static final String MACE_CHARGE = gameplay("mace_charge", true, "Hold attack with a mace to charge it: release on the ground for a smash around you, or keep it charged while falling and release for a smash attack on the mob in front of or below you.");
     public static final String MACE_HIT_STREAK = gameplay("mace_hit_streak", true, "Consecutive mace hits stack an attack speed bonus (weapons/base/mace.json); a miss or a pause ends the streak.");
     public static final String ZOMBIE_LONGSWORDS = gameplay("zombie_longswords", true, "Some zombies, husks and zombie villagers spawn holding a longsword.");
     public static final String HIDE_REPLACED = gameplay("hide_replaced_weapons", true, "Hide Fight Club weapons (no recipe, creative tab or mob spawns) when another installed mod's weapon takes over that weapon and material, e.g. Silent Gear daggers replace Fight Club daggers. Existing items keep working.");
@@ -40,7 +42,7 @@ public final class CombatConfig {
     public static final String NO_ANVIL_LIMIT = option("vanilla", "remove_anvil_limit", true, true, false, "Remove the anvil's \"Too Expensive!\" limit. XP costs still rise as in vanilla.");
     public static final String POTION_STACK = option("vanilla", "potion_stack_size", 16, false, true, "Stack size for potions, splash potions and lingering potions (1 = vanilla). Needs a restart.");
     public static final String ANIMATIONS = option("client", "animations", true, false, false, "Fight Club's weapon poses and attack animations (first and third person).");
-    public static final String SWING_SOUNDS = option("client", "swing_sounds", true, false, false, "Swing whooshes for swords, daggers, longswords, axes, maces, spears and tridents (off with Better Combat, which has its own).");
+    public static final String SWING_SOUNDS = option("client", "swing_whooshes", false, false, false, "Whooshes on every swing with a sword, dagger, longsword, axe, mace, spear or trident, hit or miss. Always off with Better Combat, which has its own.");
     public static final String SWING_THROUGH_GRASS = option("client", "swing_through_grass", true, false, false, "Attacks go through grass, flowers and other blocks you can walk through to hit the mob behind them.");
     public static final String CHARGE_INDICATOR = option("client", "charge_indicator", true, false, false, "Show charge progress on the attack indicator while holding a charge.");
     public static final String OFFHAND_PLACING = option("client", "offhand_placing", true, false, false, "Out of combat, right-clicking a block with a sword, longsword, spear or dagger places the block in your offhand (torches etc.) first; keep holding to use the weapon. Add more items with the fight_club:offhand_priority item tag.");

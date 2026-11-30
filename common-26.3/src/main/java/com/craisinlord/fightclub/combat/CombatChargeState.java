@@ -61,6 +61,10 @@ public final class CombatChargeState {
             if (spec != null && heldTicks >= spec.chargeTicks()) startPounce(player, spec, targetId);
             return;
         }
+        if (CombatWeapons.isMace(item)) {
+            if (MaceCharge.ready(player, heldTicks)) MaceCharge.release(player);
+            return;
+        }
         WeaponSpec spec = thrustSpec(item);
         if (spec == null || heldTicks < spec.chargeTicks()) return;
         LivingEntity target = ThrustTargeting.find(player, null, spec).stream().findFirst().orElse(null);
@@ -193,7 +197,7 @@ public final class CombatChargeState {
     private static final net.minecraft.resources.Identifier CHARGE_BONUS =
             net.minecraft.resources.Identifier.fromNamespaceAndPath(com.craisinlord.fightclub.FightClub.MOD_ID, "charge_bonus");
 
-    private static void attackWithBonus(Player player, LivingEntity target, float bonus) {
+    static void attackWithBonus(Player player, LivingEntity target, float bonus) {
         net.minecraft.world.entity.ai.attributes.AttributeInstance damage =
                 player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
         boolean applied = damage != null && bonus > 0.0f;
@@ -223,7 +227,8 @@ public final class CombatChargeState {
     public static boolean isChargeWeapon(Item item) {
         String weapon = CombatWeapons.weapon(item);
         return "dagger".equals(weapon) || "spear".equals(weapon)
-                || isSpear(item) || CombatWeapons.isTrident(item);
+                || isSpear(item) || CombatWeapons.isTrident(item)
+                || (CombatWeapons.isMace(item) && MaceCharge.enabled() && MaceCharge.spec() != null && MaceCharge.spec().chargeTicks() > 0);
     }
 
     public static boolean usesItemForCharge(Item item) {
@@ -249,7 +254,7 @@ public final class CombatChargeState {
     private static int chargeTicksFor(Item item) {
         WeaponSpec spec = CombatWeapons.is(item, "dagger")
                 ? WeaponSpecs.getOrLoadBuiltin(CombatWeapons.material(item), "dagger")
-                : thrustSpec(item);
+                : CombatWeapons.isMace(item) ? MaceCharge.spec() : thrustSpec(item);
         return spec == null ? 20 : Math.max(1, spec.chargeTicks());
     }
 

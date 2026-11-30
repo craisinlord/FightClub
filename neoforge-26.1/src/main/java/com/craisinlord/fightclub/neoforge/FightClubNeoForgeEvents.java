@@ -31,7 +31,9 @@ public final class FightClubNeoForgeEvents {
 
     @SubscribeEvent
     public void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
-        if (!event.getEntity().level().isClientSide()) com.craisinlord.fightclub.combat.CombatChargeState.tick(event.getEntity());
+        if (event.getEntity().level().isClientSide()) return;
+        CombatVanillaRules.applySpeedRules(event.getEntity());
+        com.craisinlord.fightclub.combat.CombatChargeState.tick(event.getEntity());
     }
 
     @SubscribeEvent
@@ -42,10 +44,13 @@ public final class FightClubNeoForgeEvents {
 
     @SubscribeEvent
     public void onDamage(LivingDamageEvent.Pre event) {
-        if (REDUCED_DAMAGE.get() || !(event.getEntity() instanceof net.minecraft.world.entity.player.Player player)
-                || !(event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.LivingEntity attacker)
-                || !CombatVanillaRules.swordBlocks(player, attacker)) return;
-        event.setNewDamage(event.getNewDamage() * CombatVanillaRules.swordBlockDamageMultiplier(player.getUseItem()));
+        if (REDUCED_DAMAGE.get() || !(event.getEntity() instanceof net.minecraft.world.entity.player.Player player)) return;
+        if (!(event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.LivingEntity attacker)
+                || !CombatVanillaRules.swordBlocks(player, attacker)) {
+            com.craisinlord.fightclub.combat.CombatEnchantments.clear(player);
+            return;
+        }
+        event.setNewDamage(event.getNewDamage() * CombatVanillaRules.swordBlockDamageMultiplier(player));
         CombatVanillaRules.playSwordBlockEffects(player, attacker);
     }
 }

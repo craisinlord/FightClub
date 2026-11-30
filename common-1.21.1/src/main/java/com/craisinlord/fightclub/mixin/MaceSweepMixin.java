@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MaceSweepMixin {
     @Inject(method = "hurtEnemy", at = @At("HEAD"))
     private void fightClub$sweep(ItemStack stack, LivingEntity target, LivingEntity attacker, CallbackInfoReturnable<Boolean> cir) {
-        if (attacker.level().isClientSide || !(attacker instanceof Player player)) return;
+        if (attacker.level().isClientSide || !(attacker instanceof Player player) || com.craisinlord.fightclub.combat.MaceCharge.slamming()) return;
         com.craisinlord.fightclub.combat.MaceHitStreak.onHit(player);
         if (MaceItem.canSmashAttack(player)) return;
         WeaponSpec spec = WeaponSpecs.getOrLoadBuiltin("base", "mace");
