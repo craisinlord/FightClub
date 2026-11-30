@@ -15,9 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class GuiRiposteCooldownMixin {
     @Inject(method = "itemCooldown", at = @At("TAIL"))
     private void fightClub$riposteCooldown(ItemStack stack, int x, int y, CallbackInfo ci) {
-        if (stack.isEmpty() || CombatEnchantments.level(stack, CombatEnchantments.RIPOSTE) <= 0) return;
         float left = CombatClientPoses.riposteCooldown(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
         if (left <= 0.0F) return;
+        if (stack.isEmpty() || CombatEnchantments.level(stack, CombatEnchantments.RIPOSTE) <= 0) return;
         int top = y + Mth.floor(16.0F * (1.0F - left));
         ((GuiGraphicsExtractor) (Object) this).fill(x, top, x + 16, top + Mth.ceil(16.0F * left), Integer.MAX_VALUE);
     }

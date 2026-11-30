@@ -17,9 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class GuiRiposteCooldownMixin {
     @Inject(method = "renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V", at = @At("TAIL"))
     private void fightClub$riposteCooldown(Font font, ItemStack stack, int x, int y, String text, CallbackInfo ci) {
-        if (stack.isEmpty() || CombatEnchantments.level(stack, CombatEnchantments.RIPOSTE) <= 0) return;
         float left = CombatClientPoses.riposteCooldown(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true));
         if (left <= 0.0F) return;
+        if (stack.isEmpty() || CombatEnchantments.level(stack, CombatEnchantments.RIPOSTE) <= 0) return;
         GuiGraphics graphics = (GuiGraphics) (Object) this;
         graphics.pose().pushPose();
         graphics.pose().translate(0.0F, 0.0F, 200.0F);

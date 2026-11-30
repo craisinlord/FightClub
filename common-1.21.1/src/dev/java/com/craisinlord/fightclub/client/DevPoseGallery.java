@@ -355,6 +355,7 @@ public final class DevPoseGallery {
         addMaceShots(list);
         addThrustShots(list, spear);
         addUpdateShots(list, mc, spear, longsword);
+        addRevisionShots(list, longsword);
         list.add(new Shot("jab_fp_idle", dagger, null, fp, true, null, SETTLE_TICKS));
         for (float frame : new float[]{0.10F, 0.20F, 0.30F, 0.40F, 0.50F, 0.62F, 0.75F, 0.88F}) {
             list.add(new Shot("jab_fp_" + Math.round(frame * 100), dagger, null, fp, true,
@@ -746,6 +747,98 @@ public final class DevPoseGallery {
             com.craisinlord.fightclub.combat.CombatTooltips.setShiftSupplier(() -> true);
             mc.setScreen(new TooltipScreen(stack("minecraft:mace"), stack("minecraft:trident")));
         }, 4));
+    }
+
+    private static void addRevisionShots(List<Shot> list, String longsword) {
+        Object[][] views = {{"tpo", CameraType.THIRD_PERSON_FRONT, 0.0F}, {"tpf", CameraType.THIRD_PERSON_FRONT, 35.0F},
+                {"tps", CameraType.THIRD_PERSON_FRONT, 90.0F}, {"tpb", CameraType.THIRD_PERSON_BACK, 20.0F}};
+        for (float frame : new float[]{0.0F, 0.3F}) {
+            list.add(new Shot("rev2_fpoff_empty_" + Math.round(frame * 100), "minecraft:air", longsword, CameraType.FIRST_PERSON, true, () -> {
+                if (frame > 0.0F) CombatClientPoses.debugSwing = frame;
+            }, 4));
+            list.add(new Shot("rev2_fpoff_sword_" + Math.round(frame * 100), "minecraft:iron_sword", longsword, CameraType.FIRST_PERSON, true, () -> {
+                if (frame > 0.0F) CombatClientPoses.debugSwing = frame;
+            }, 4));
+            list.add(new Shot("rev2_fpmain_" + Math.round(frame * 100), longsword, null, CameraType.FIRST_PERSON, true, () -> {
+                if (frame > 0.0F) CombatClientPoses.debugSwing = frame;
+            }, 4));
+        }
+        for (Object[] v : views) {
+            float yaw = (Float) v[2];
+            list.add(new Shot("rev4_vanilla_" + v[0], "minecraft:iron_sword", "minecraft:shield", (CameraType) v[1], false, () -> bodyYaw = yaw, 4));
+        }
+        float[][] pitches = {{0.0F, 90.0F, 0.0F}, {0.0F, 90.0F, -15.0F}, {15.0F, 90.0F, -15.0F}, {25.0F, 90.0F, -20.0F}, {-15.0F, 90.0F, 0.0F}, {-10.0F, 90.0F, -15.0F}};
+        for (int c = 0; c < pitches.length; c++) {
+            float[] item = pitches[c];
+            for (Object[] v : views) {
+                float yaw = (Float) v[2];
+                for (float frame : new float[]{0.0F, 0.3F, 0.48F}) {
+                    list.add(new Shot("rev4_p" + c + "_" + v[0] + "_" + Math.round(frame * 100), longsword, "minecraft:shield", (CameraType) v[1], false, () -> {
+                        bodyYaw = yaw;
+                        oneHand(item);
+                        if (frame > 0.0F) CombatClientPoses.debugSwing = frame;
+                    }, 4));
+                }
+            }
+        }
+        for (float spin : new float[]{0.0F, 90.0F, -90.0F, 180.0F}) {
+            for (Object[] v : views) {
+                float yaw = (Float) v[2];
+                list.add(new Shot("rev3_spin_" + Math.round(spin) + "_" + v[0], longsword, "minecraft:shield", (CameraType) v[1], false, () -> {
+                    bodyYaw = yaw;
+                    oneHand(new float[]{45.0F, spin, 0.0F});
+                }, 4, () -> {
+                    Minecraft m = Minecraft.getInstance();
+                    var turn = com.craisinlord.fightclub.client.CombatThirdPerson.itemTurn(m.player, m.player.getMainArm(), 0.0F);
+                    FightClub.LOGGER.info("SPINCHECK {} turn={} spin={} pivot={}", spin, turn == null ? null : turn.rotation(), turn == null ? null : turn.spin(), turn == null ? null : turn.spinPivot());
+                }));
+            }
+        }
+        for (float roll : new float[]{0.0F, 15.0F, -15.0F, 30.0F, -30.0F}) {
+            for (Object[] v : views) {
+                float yaw = (Float) v[2];
+                list.add(new Shot("rev2_one_" + Math.round(roll) + "_" + v[0], longsword, "minecraft:shield", (CameraType) v[1], false, () -> {
+                    bodyYaw = yaw;
+                    oneHand(new float[]{45.0F, 90.0F, roll});
+                }, 4));
+            }
+        }
+        for (Object[] v : views) {
+            float yaw = (Float) v[2];
+            list.add(new Shot("rev2_two_" + v[0], longsword, null, (CameraType) v[1], false, () -> bodyYaw = yaw, SETTLE_TICKS));
+        }
+        float[][][] duals = {
+                {{-60.0F, 5.0F, 0.0F}, {0.0F, -90.0F, 45.0F}},
+                {{-70.0F, 5.0F, 0.0F}, {0.0F, -90.0F, 45.0F}},
+                {{-60.0F, 5.0F, 0.0F}, {-20.0F, -90.0F, 45.0F}},
+                {{-70.0F, 5.0F, 0.0F}, {-20.0F, -90.0F, 45.0F}},
+                {{-50.0F, 5.0F, 0.0F}, {-25.0F, -90.0F, 45.0F}},
+                {{-65.0F, 8.0F, 0.0F}, {-10.0F, -90.0F, 50.0F}}};
+        for (int c = 0; c < duals.length; c++) {
+            float[][] d = duals[c];
+            for (Object[] v : views) {
+                float yaw = (Float) v[2];
+                list.add(new Shot("rev2_dual" + c + "_" + v[0], "minecraft:iron_sword", "minecraft:diamond_sword", (CameraType) v[1], false, () -> {
+                    bodyYaw = yaw;
+                    armPose(CombatPose.SWORD_BLOCK_DUAL, new CombatPoseConfig.ArmPose(new org.joml.Vector3f(d[0][0], d[0][1], d[0][2]),
+                            new org.joml.Vector3f(d[0][0], -d[0][1], -d[0][2]), 0.3F, 0.3F, new org.joml.Vector3f(d[1][0], d[1][1], d[1][2])));
+                    CombatClientPoses.debugPose = CombatPose.SWORD_BLOCK_DUAL;
+                }, SETTLE_TICKS));
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void armPose(CombatPose pose, CombatPoseConfig.ArmPose value) {
+        try {
+            java.lang.reflect.Field field = CombatPoseConfig.class.getDeclaredField("armPoses");
+            field.setAccessible(true);
+            java.util.Map<CombatPose, CombatPoseConfig.ArmPose> map = new java.util.EnumMap<>((java.util.Map<CombatPose, CombatPoseConfig.ArmPose>) field.get(null));
+            map.put(pose, value);
+            field.set(null, map);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @SuppressWarnings("unchecked")

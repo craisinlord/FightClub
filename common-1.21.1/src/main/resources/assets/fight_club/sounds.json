@@ -119,6 +119,13 @@
       { "name": "fight_club:weapon/dagger/charge3" }
     ]
   },
+  "weapon.spear.lunge": {
+    "subtitle": "subtitles.fight_club.weapon.spear_lunge",
+    "sounds": [
+      { "name": "minecraft:item/trident/riptide1", "pitch": 1.6, "volume": 0.45 },
+      { "name": "minecraft:item/trident/riptide2", "pitch": 1.7, "volume": 0.45 }
+    ]
+  },
   "weapon.spear.throw": {
     "subtitle": "subtitles.fight_club.weapon.spear_throw",
     "sounds": [

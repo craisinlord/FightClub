@@ -266,6 +266,8 @@ Fight Club works with Better Combat installed, and ships Better Combat weapon at
 
 When Vanilla Backport (`vanillabackport`) is installed, its wood through netherite spears become Fight Club spears for players: they charge, throw and pierce like Fight Club's, and use Fight Club's held models. Fight Club doesn't register its own spears in those materials, so there's only one of each. Mobs holding backport spears keep the backport's own spear behavior.
 
+On 1.21.1 Fight Club adds its own Lunge enchantment for spears, since vanilla only has it from 26.x. When Vanilla Backport is installed, Fight Club's Lunge isn't registered: every spear, including Fight Club's spears in materials the backport doesn't have, takes the backport's `minecraft:lunge` instead, and Fight Club's jab applies it.
+
 ## Weapon mods
 
 Fight Club works alongside other weapon mods instead of competing with them. When Silent Gear, Simply Swords, Spartan Weaponry or Farmer's Delight is installed, their weapons get Fight Club's moves for what they are: their daggers and knives pounce and throw, their longswords, claymores and katanas sweep and spin, and their spears charge and throw. Fight Club's own versions of those weapons then step aside, so a pack doesn't end up with two iron daggers. There's nothing to set up: install the mods together, on the server and every client.

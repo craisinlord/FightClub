@@ -32,6 +32,7 @@ public abstract class ItemInHandLayerMixin {
         com.craisinlord.fightclub.client.CombatThirdPerson.ItemTurn turn = com.craisinlord.fightclub.client.CombatThirdPerson.itemTurn(entity, arm,
                 Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true));
         if (turn != null) poseStack.rotateAround(turn.rotation(), turn.pivot().x(), turn.pivot().y(), turn.pivot().z());
+        if (turn != null && turn.spin() != null) poseStack.rotateAround(turn.spin(), turn.spinPivot().x(), turn.spinPivot().y(), turn.spinPivot().z());
         if (!(entity instanceof Player player) || !CombatConfig.enabled(CombatConfig.ANIMATIONS)) return;
         WeaponKind kind = WeaponKind.of(stack);
         if (kind == WeaponKind.DAGGER && player.isUsingItem() && player.getUseItem() == stack

@@ -23,10 +23,10 @@
     "tremble": 0.02,
     "ready_pop": -0.10
   },
-  "_longsword_hold": "Idle longsword hold in first person, on top of the item model's own hand transform: rotation tips the blade (negative pitch leans the point forward, away from you). It fades out during swings and the spin so their keys play as written.",
+  "_longsword_hold": "Idle longsword hold in first person, turned around the blade's own length so it stays upright: rotation yaw spins the blade in place (negative turns the edge outward, away from you). It fades out during swings and the spin so their keys play as written.",
   "longsword_hold": {
     "translation": [0.0, 0.0, 0.0],
-    "rotation": [-25.0, 0.0, 6.0]
+    "rotation": [0.0, -25.0, 0.0]
   },
   "_mace_charge": "Mace charge (hold attack): the mace wound up over the shoulder like the start of the slam, trembling while it fills and drawn back a touch once ready.",
   "mace_charge": {
@@ -196,9 +196,9 @@
       "item": [10.0, 60.0, 50.0]
     },
     "sword_block_dual": {
-      "main_arm": [-62.0, -38.0, 0.0],
-      "off_arm": [-62.0, 38.0, 0.0],
-      "item": [10.0, 60.0, 50.0]
+      "main_arm": [-70.0, 5.0, 0.0],
+      "off_arm": [-70.0, -5.0, 0.0],
+      "item": [0.0, -90.0, 45.0]
     },
     "_sword_block_dual_off": "Extra item turn for the offhand sword while blocking with two, added to sword_block_dual's item (positive pitch tips the blade back), so it sits behind the main sword.",
     "sword_block_dual_off": { "item": [8.0, 0.0, 0.0] },
@@ -213,8 +213,8 @@
     "jab_spear":      { "main_arm": [-35.0, 0.0, 0.0],   "off_arm": [-50.0, 30.0, 0.0] },
     "_longsword_grip": "Idle two-handed hold between swings (no Better Combat): the sword arm is set outright, so walking does not swing it (walk_bob is ignored here; crouching still leans the grip with the torso). item turns the sword in the fist (pitch tips the blade up or down, roll twists it around the forearm); longsword item turns pivot on the fist's centre, so the hilt stays in the hand. The off arm is not keyed: it is solved every frame (CombatThirdPerson.offHandOnHilt) so its hand grips the hilt about 3px below the sword hand, so off_arm is ignored for the grip and the swings. Model arms are straight, so both hands can only meet roughly in front of the chest: if you move main_arm far out to the side, the off hand will come up short of the hilt.",
     "longsword_grip": { "main_arm": [-62.0, -44.0, 0.0], "item": [33.4, 49.6, -7.1] },
-    "_longsword_one_hand": "Longsword held in one hand: used when the offhand holds something, and for mobs. item turns the sword in the fist so the blade stands up and forward with the same edge facing as the two-handed grip, so swings blend in and out cleanly.",
-    "longsword_one_hand": { "item": [45.0, 0.0, 0.0] },
+    "_longsword_one_hand": "Longsword held in one hand: used when the offhand holds something, and for mobs. item turns the sword in the fist so the blade points forward, perpendicular to the arm like a vanilla sword; its yaw spins the blade around its own length to the same facing as the two-handed grip, and stays applied through swings so they don't twist.",
+    "longsword_one_hand": { "item": [-10.0, 90.0, 0.0] },
     "_heavy_longsword": "Swing and spin keys: at progress t, main_arm angles (relative to the torso), body = upper-body twist in degrees (positive turns toward the off hand, so the cut carries the torso round), item = [pitch, yaw, roll] turn of the held sword around the fist. Eased like the first-person keys; before the first key and after the last the arms blend with the grip. The swing's item turns are interpolated along the shortest rotation between keys. Keep main_arm yaw plus the body twist within about -85..30 so the arm stays in front of the torso. heavy_longsword: wound up with the blade back over the sword arm's shoulder (t 0.16), a level two-handed cut right to left at chest height with the edge leading (0.34 to 0.6), follow-through low on the off side (0.74), then back to the upright grip. heavy_longsword_back is the mirrored return cut, left to right. off_arm is ignored here (the off hand follows the hilt).",
     "heavy_longsword": {
       "follow_head": 0.5,

@@ -176,6 +176,11 @@ public final class CombatInputClient {
 
     public static void onSwing(LocalPlayer player) {
         LongswordSpinClient.onSwing(sender, player);
+        Minecraft client = Minecraft.getInstance();
+        if (com.craisinlord.fightclub.combat.SpearLunge.level(player.getMainHandItem()) > 0
+                && (client.hitResult == null || client.hitResult.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK)) {
+            sender.accept(new CombatActionPayload(CombatChargeState.SPEAR_JAB));
+        }
     }
 
     public static void setSender(Consumer<CustomPacketPayload> packetSender) {

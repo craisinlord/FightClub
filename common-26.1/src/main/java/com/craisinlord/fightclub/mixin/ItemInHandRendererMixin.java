@@ -137,7 +137,7 @@ public abstract class ItemInHandRendererMixin {
         boolean thrustStab = kind.thrusts() && mainHand && !BetterCombatCompat.isLoaded();
         boolean customSwing = (swingStyle != CombatPose.NONE || thrustStab) && swingProgress > 0.0F;
 
-        float hold = mainHand && kind == WeaponKind.LONGSWORD && !usingThisHand && held <= 0.0F ? fightClub$holdWeight(swingProgress, spin) : 0.0F;
+        float hold = kind == WeaponKind.LONGSWORD && !usingThisHand && held <= 0.0F ? fightClub$holdWeight(swingProgress, spin) : 0.0F;
 
         if (held <= 0.0F && recoil <= 0.0F && bash <= 0.0F && dip <= 0.0F && spin <= 0.0F && !customSwing && hold <= 0.0F) return;
         if (usingThisHand && pose == CombatPose.NONE && bash <= 0.0F) return;
@@ -207,7 +207,7 @@ public abstract class ItemInHandRendererMixin {
                 fightClub$apply(poseStack, side, config, amount, shake, pop);
             }
         }
-        if (hold > 0.0F) fightClub$apply(poseStack, side, CombatPoseConfig.get(CombatPose.LONGSWORD_HOLD), hold, 0.0F, 0.0F);
+        if (hold > 0.0F) fightClub$applyAt(poseStack, side, CombatPoseConfig.get(CombatPose.LONGSWORD_HOLD), hold, fightClub$LONGSWORD_AXIS);
         if (dip > 0.0F) fightClub$apply(poseStack, side, CombatPoseConfig.get(CombatPose.RECOVERY_DIP), dip, 0.0F, 0.0F);
         if (bash > 0.0F) fightClub$apply(poseStack, side, CombatPoseConfig.get(CombatPose.SHIELD_BASH), bash, 0.0F, 0.0F);
 
@@ -247,6 +247,16 @@ public abstract class ItemInHandRendererMixin {
         float swing = swingProgress > 0.0F && swingProgress < 1.0F ? Mth.sin(swingProgress * Mth.PI) : 0.0F;
         float turning = spin > 0.0F && spin < 1.0F ? Mth.sin(spin * Mth.PI) : 0.0F;
         return (1.0F - swing) * (1.0F - turning);
+    }
+
+    @Unique
+    private static final Vector3f fightClub$LONGSWORD_AXIS = new Vector3f(1.0F / 16.0F, 7.4F / 16.0F, 0.0F);
+
+    @Unique
+    private static void fightClub$applyAt(PoseStack poseStack, float side, CombatPoseConfig.Pose pose, float amount, Vector3f pivot) {
+        poseStack.translate(side * pivot.x(), pivot.y(), pivot.z());
+        fightClub$apply(poseStack, side, pose, amount, 0.0F, 0.0F);
+        poseStack.translate(-side * pivot.x(), -pivot.y(), -pivot.z());
     }
 
     @Unique

@@ -163,7 +163,11 @@ public final class CombatThirdPerson {
         if (turn != null) offHandOnHilt(main, off, mirrorTurn(turn, mirror), rightHanded, amount);
     }
 
-    public record ItemTurn(Quaternionf rotation, Vector3f pivot) {}
+    public record ItemTurn(Quaternionf rotation, Vector3f pivot, Quaternionf spin, Vector3f spinPivot) {
+        public ItemTurn(Quaternionf rotation, Vector3f pivot) {
+            this(rotation, pivot, null, null);
+        }
+    }
 
     public static final float FIST_PIVOT = -2.0F / 16.0F;
     private static final Vector3f FIST = new Vector3f(0.0F, FIST_PIVOT, 0.0F);
@@ -177,7 +181,7 @@ public final class CombatThirdPerson {
             boolean mainArm = arm == mob.getMainArm();
             ItemStack stack = mainArm ? mob.getMainHandItem() : mob.getOffhandItem();
             if (WeaponKind.of(stack) != WeaponKind.LONGSWORD) return null;
-            return new ItemTurn(mirrorTurn(oneHandRest(), mirror), FIST);
+            return oneHandTurn(mirrorTurn(oneHandRest(), mirror), mirror);
         }
         if (arm != player.getMainArm()) return offhandTurn(player, mirror, partialTick);
         CombatClientPoses.View view = CombatClientPoses.view(player, partialTick);
@@ -185,7 +189,10 @@ public final class CombatThirdPerson {
         WeaponKind kind = WeaponKind.of(player.getMainHandItem());
         if (kind == WeaponKind.LONGSWORD) {
             Quaternionf turn = longswordTurn(player, view, partialTick, BetterCombatCompat.isLoaded());
-            if (turn != null) return turn.equals(new Quaternionf(), 1.0E-6F) ? null : new ItemTurn(mirrorTurn(turn, mirror), FIST);
+            if (turn != null) {
+                if (oneHanded(player, BetterCombatCompat.isLoaded())) return oneHandTurn(mirrorTurn(turn, mirror), mirror);
+                return turn.equals(new Quaternionf(), 1.0E-6F) ? null : new ItemTurn(mirrorTurn(turn, mirror), FIST);
+            }
         }
         if (kind == WeaponKind.MACE && !BetterCombatCompat.isLoaded() && held <= 0.0F) {
             float swing = CombatClientPoses.thirdPersonSwing(player, partialTick);
@@ -210,8 +217,9 @@ public final class CombatThirdPerson {
         if (spin <= 0.0F && chargeItem == null && (held > 0.0F || betterCombat)) return null;
         CombatPoseConfig.ArmPose gripPose = !betterCombat && player.getOffhandItem().isEmpty()
                 ? CombatPoseConfig.arms(CombatPose.LONGSWORD_GRIP) : null;
+        Vector3f oneHand = oneHanded(player, betterCombat) ? oneHandItem() : null;
         Quaternionf rest = gripPose != null && gripPose.item() != null ? turn(gripPose.item())
-                : betterCombat ? new Quaternionf() : oneHandRest();
+                : oneHand != null ? turn(new Vector3f(oneHand.x(), 0.0F, oneHand.z())) : new Quaternionf();
         if (gripPose != null) rest = gripLean(gripPose, player, partialTick).mul(rest);
         Quaternionf q;
         if (spin > 0.0F) {
@@ -248,8 +256,25 @@ public final class CombatThirdPerson {
     }
 
     private static Quaternionf oneHandRest() {
+        Vector3f item = oneHandItem();
+        return turn(new Vector3f(item.x(), 0.0F, item.z()));
+    }
+
+    private static final float BLADE_X = -1.5F / 16.0F, BLADE_Z = -0.4F / 16.0F;
+
+    private static boolean oneHanded(Player player, boolean betterCombat) {
+        return !betterCombat && !player.getOffhandItem().isEmpty();
+    }
+
+    private static ItemTurn oneHandTurn(Quaternionf turn, float mirror) {
+        float spin = oneHandItem().y();
+        if (spin == 0.0F) return new ItemTurn(turn, FIST);
+        return new ItemTurn(turn, FIST, new Quaternionf().rotationY(mirror * Mth.DEG_TO_RAD * spin), new Vector3f(mirror * BLADE_X, 0.0F, BLADE_Z));
+    }
+
+    private static Vector3f oneHandItem() {
         CombatPoseConfig.ArmPose oneHand = CombatPoseConfig.arms(CombatPose.LONGSWORD_ONE_HAND);
-        return turn(oneHand != null && oneHand.item() != null ? oneHand.item() : new Vector3f());
+        return oneHand != null && oneHand.item() != null ? oneHand.item() : new Vector3f();
     }
 
     private static Quaternionf gripLean(CombatPoseConfig.ArmPose grip, Player player, float partialTick) {

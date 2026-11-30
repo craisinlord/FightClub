@@ -73,7 +73,7 @@ public final class CombatVanillaRules {
         AttributeInstance attackSpeed = player.getAttribute(Attributes.ATTACK_SPEED);
         if (attackSpeed == null) return;
         double wanted = 0.0;
-        if (CombatWeapons.is(player.getMainHandItem().getItem(), "longsword") && !player.getOffhandItem().isEmpty()) {
+        if (com.craisinlord.fightclub.CombatConfig.enabled(com.craisinlord.fightclub.CombatConfig.LONGSWORD_OFFHAND) && CombatWeapons.is(player.getMainHandItem().getItem(), "longsword") && !player.getOffhandItem().isEmpty()) {
             WeaponSpec spec = WeaponSpecs.getOrLoadBuiltin(CombatWeapons.material(player.getMainHandItem().getItem()), "longsword");
             if (spec != null) wanted = spec.offhandSpeedMultiplier() - 1.0;
         }

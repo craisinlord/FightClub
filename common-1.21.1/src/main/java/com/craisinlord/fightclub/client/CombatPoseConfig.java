@@ -142,7 +142,7 @@ public class CombatPoseConfig implements ResourceManagerReloadListener {
                 new Vector3f(-65.0F, 0.0F, 0.0F), 4.0F, 3.0F, 0.0F, 0.0F));
         DEFAULTS.put(CombatPose.DAGGER_CHARGE, new Pose(new Vector3f(-0.12F, 0.08F, 0.18F),
                 new Vector3f(-25.0F, 0.0F, 25.0F), 5.0F, 2.0F, 0.02F, -0.10F));
-        DEFAULTS.put(CombatPose.LONGSWORD_HOLD, new Pose(new Vector3f(), new Vector3f(-25.0F, 0.0F, 6.0F), 1.0F, 1.0F, 0.0F, 0.0F));
+        DEFAULTS.put(CombatPose.LONGSWORD_HOLD, new Pose(new Vector3f(), new Vector3f(0.0F, -25.0F, 0.0F), 1.0F, 1.0F, 0.0F, 0.0F));
         DEFAULTS.put(CombatPose.MACE_CHARGE, new Pose(new Vector3f(0.02F, 0.30F, 0.10F),
                 new Vector3f(35.0F, 0.0F, -10.0F), 6.0F, 2.0F, 0.015F, 0.04F));
         DEFAULTS.put(CombatPose.DAGGER_POUNCE, new Pose(new Vector3f(-0.20F, 0.06F, -0.40F),
@@ -215,7 +215,7 @@ public class CombatPoseConfig implements ResourceManagerReloadListener {
         poses = new EnumMap<>(DEFAULTS);
 
         ARM_DEFAULTS.put(CombatPose.SWORD_BLOCK_DUAL_OFF, new ArmPose(null, null, 0.0F, 0.0F, deg(8.0F, 0.0F, 0.0F)));
-        ARM_DEFAULTS.put(CombatPose.SWORD_BLOCK_DUAL, new ArmPose(deg(-62.0F, -38.0F, 0.0F), deg(-62.0F, 38.0F, 0.0F), 0.3F, 0.3F, deg(10.0F, 60.0F, 50.0F)));
+        ARM_DEFAULTS.put(CombatPose.SWORD_BLOCK_DUAL, new ArmPose(deg(-70.0F, 5.0F, 0.0F), deg(-70.0F, -5.0F, 0.0F), 0.3F, 0.3F, deg(0.0F, -90.0F, 45.0F)));
         ARM_DEFAULTS.put(CombatPose.SWORD_BLOCK, new ArmPose(deg(-54.0F, -30.0F, 0.0F), null, 0.3F, 0.3F, deg(10.0F, 60.0F, 50.0F)));
         ARM_DEFAULTS.put(CombatPose.SPEAR_LOWERED, new ArmPose(deg(-20.0F, 5.0F, 0.0F), deg(-45.0F, 35.0F, 0.0F), 0.6F, 0.5F));
         ARM_DEFAULTS.put(CombatPose.TRIDENT_LOWERED, new ArmPose(deg(-45.0F, 5.0F, 0.0F), null, 0.6F, 0.5F, deg(-45.0F, 0.0F, 0.0F)));
@@ -226,7 +226,7 @@ public class CombatPoseConfig implements ResourceManagerReloadListener {
         ARM_DEFAULTS.put(CombatPose.JAB_DAGGER, new ArmPose(deg(-80.0F, -5.0F, 0.0F), null, 0.8F, 0.0F));
         ARM_DEFAULTS.put(CombatPose.JAB_SPEAR, new ArmPose(deg(-85.0F, 0.0F, 0.0F), deg(-60.0F, 30.0F, 0.0F), 0.8F, 0.0F));
         ARM_DEFAULTS.put(CombatPose.MACE_CHARGE, new ArmPose(deg(-165.0F, -10.0F, 10.0F), deg(-30.0F, 15.0F, 0.0F), 0.3F, 0.3F, deg(20.0F, 0.0F, 0.0F)));
-        ARM_DEFAULTS.put(CombatPose.LONGSWORD_ONE_HAND, new ArmPose(null, null, 0.0F, 0.0F, deg(45.0F, 0.0F, 0.0F)));
+        ARM_DEFAULTS.put(CombatPose.LONGSWORD_ONE_HAND, new ArmPose(null, null, 0.0F, 0.0F, deg(-10.0F, 90.0F, 0.0F)));
         ARM_DEFAULTS.put(CombatPose.LONGSWORD_GRIP, new ArmPose(deg(-62.0F, -44.0F, 0.0F), null, 0.0F, 0.0F, deg(33.4F, 49.6F, -7.1F)));
         ARM_DEFAULTS.put(CombatPose.HEAVY_LONGSWORD, new ArmPose(null, null, 0.5F, 0.0F, null, List.of(
                 new ArmKey(0.16F, deg(-106.0F, -33.0F, 0.0F), null, -35.0F, deg(26.1F, 54.6F, -22.1F), "out"),

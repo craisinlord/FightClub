@@ -135,7 +135,7 @@ public final class CombatEnchantments {
         if (riposte <= 0) return;
         long now = level.getGameTime();
         Long cooldown = RIPOSTE_COOLDOWNS.get(defender.getUUID());
-        if (cooldown != null && now < cooldown) return;
+        if (cooldown != null && now < cooldown && cooldown - now <= RIPOSTE_COOLDOWN_TICKS) return;
         RIPOSTE_COOLDOWNS.put(defender.getUUID(), now + RIPOSTE_COOLDOWN_TICKS);
         RIPOSTES.put(defender.getUUID(), new Riposte(now + RIPOSTE_TICKS, riposte, sword.getItem()));
         level.playSound(null, defender.getX(), defender.getY(), defender.getZ(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 1.0F, 1.8F);
@@ -154,7 +154,8 @@ public final class CombatEnchantments {
     }
 
     private static boolean riposteValid(Player player, Riposte riposte) {
-        return player.level().getGameTime() <= riposte.expireTick() && player.getMainHandItem().getItem() == riposte.item();
+        long left = riposte.expireTick() - player.level().getGameTime();
+        return left >= 0 && left <= RIPOSTE_TICKS && player.getMainHandItem().getItem() == riposte.item();
     }
 
     public static void clear(Player player) {

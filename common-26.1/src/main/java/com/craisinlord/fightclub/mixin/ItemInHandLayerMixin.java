@@ -25,6 +25,7 @@ public abstract class ItemInHandLayerMixin {
                                       PoseStack poseStack, SubmitNodeCollector collector, int light, CallbackInfo ci) {
         com.craisinlord.fightclub.client.CombatThirdPerson.ItemTurn turn = com.craisinlord.fightclub.client.CombatThirdPerson.itemTurn(state, arm);
         if (turn != null) poseStack.rotateAround(turn.rotation(), turn.pivot().x(), turn.pivot().y(), turn.pivot().z());
+        if (turn != null && turn.spin() != null) poseStack.rotateAround(turn.spin(), turn.spinPivot().x(), turn.spinPivot().y(), turn.spinPivot().z());
         if (!CombatConfig.enabled(CombatConfig.ANIMATIONS)) return;
         HumanoidModel.ArmPose pose = arm == HumanoidArm.RIGHT ? state.rightArmPose : state.leftArmPose;
         WeaponKind kind = WeaponKind.of(stack);

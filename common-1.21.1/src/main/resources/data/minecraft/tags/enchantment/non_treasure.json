@@ -3,6 +3,10 @@
   "values": [
     "fight_club:skewer",
     "fight_club:reach",
+    {
+      "id": "fight_club:lunge",
+      "required": false
+    },
     "fight_club:riposte",
     "fight_club:backstab",
     "fight_club:cyclone",

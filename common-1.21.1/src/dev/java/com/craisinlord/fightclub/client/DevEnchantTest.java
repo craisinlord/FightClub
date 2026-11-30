@@ -129,6 +129,7 @@ public final class DevEnchantTest {
         t = backstabPhase(server, t + 10);
         t = maceChargePhase(server, t + 10);
         t = dualWieldPhase(server, t + 10);
+        t = lungePhase(mc, server, t + 10);
         t = auditPhase(mc, server, t + 10);
 
         STEPS.put(t + 20, () -> {
@@ -164,6 +165,23 @@ public final class DevEnchantTest {
         supports(server, "relentless", sword, false);
         supports(server, "concussive", Items.SHIELD, true);
         supports(server, "concussive", sword, false);
+        if (com.craisinlord.fightclub.combat.CombatWeapons.backportSpears()) {
+            expect("with Vanilla Backport, Fight Club's own lunge steps aside", ench(server, fc("lunge")) == null);
+            Holder<Enchantment> vanilla = ench(server, com.craisinlord.fightclub.combat.CombatEnchantments.VANILLA_LUNGE);
+            expect("Vanilla Backport's lunge is registered", vanilla != null);
+            if (vanilla != null) {
+                expect("Vanilla Backport's lunge goes on a backport spear", vanilla.value().canEnchant(new ItemStack(ironSpear)));
+                expect("Vanilla Backport's lunge doesn't go on a sword", !vanilla.value().canEnchant(new ItemStack(sword)));
+            }
+        } else {
+            Holder<Enchantment> lunge = ench(server, fc("lunge"));
+            expect("lunge is registered", lunge != null);
+            if (lunge != null) expect("lunge is in non_treasure (table, trades, loot)", lunge.is(EnchantmentTags.NON_TREASURE));
+            supports(server, "lunge", ironSpear, true);
+            supports(server, "lunge", Items.TRIDENT, false);
+            supports(server, "lunge", sword, false);
+            supports(server, "lunge", dagger, false);
+        }
 
         compatible(server, fc("reach"), Enchantments.RIPTIDE, true);
         compatible(server, Enchantments.RIPTIDE, fc("reach"), true);
@@ -199,7 +217,7 @@ public final class DevEnchantTest {
 
     private static void tooltipChecks(Minecraft mc, MinecraftServer server) {
         String skewer = tooltip(mc, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(clientEnch(mc, fc("skewer")), 2)));
-        expect("skewer book shows its description", skewer.contains("pierce through"));
+        expect("skewer book shows its description", skewer.contains("pierce one extra"));
         String edge = tooltip(mc, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(clientEnch(mc, Enchantments.SWEEPING_EDGE), 1)));
         expect("sweeping edge book no longer mentions cyclone", !edge.contains("Cyclone"));
         String backstab = tooltip(mc, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(clientEnch(mc, fc("backstab")), 1)));
@@ -458,6 +476,59 @@ public final class DevEnchantTest {
             player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
         }));
         return t + 2;
+    }
+
+    private static ResourceKey<Enchantment> lungeKey() {
+        return com.craisinlord.fightclub.combat.CombatWeapons.backportSpears() ? com.craisinlord.fightclub.combat.CombatEnchantments.VANILLA_LUNGE : fc("lunge");
+    }
+
+    private static int lungePhase(Minecraft mc, MinecraftServer server, int t) {
+        STEPS.put(t, () -> onServer(server, () -> {
+            ServerPlayer player = reset(server, 320, enchanted(server, new ItemStack(spear()), lungeKey(), 2));
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            player.getFoodData().setFoodLevel(20);
+            player.getFoodData().setExhaustion(0.0F);
+            player.setYRot(0.0F);
+            player.setXRot(0.0F);
+            player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            int damage = player.getMainHandItem().getDamageValue();
+            boolean jabbed = com.craisinlord.fightclub.combat.SpearLunge.jab(player);
+            net.minecraft.world.phys.Vec3 push = player.getDeltaMovement();
+            double flat = Math.sqrt(push.x * push.x + push.z * push.z);
+            expect("a lunge II jab lunges", jabbed);
+            expect("lunge II pushes 0.916 forward and none up (" + push + ")", near((float) flat, 0.916F, 0.01F) && Math.abs(push.y) < 1.0E-6 && push.z > 0.0);
+            expect("lunge II costs 8 exhaustion (" + player.getFoodData().getExhaustionLevel() + ")", near(player.getFoodData().getExhaustionLevel(), 8.0F, 0.01F));
+            expect("a lunge costs 1 durability", player.getMainHandItem().getDamageValue() == damage + 1);
+            expect("a second jab right away doesn't lunge again", !com.craisinlord.fightclub.combat.SpearLunge.jab(player));
+            com.craisinlord.fightclub.combat.SpearLunge.clear(player);
+            player.getFoodData().setFoodLevel(6);
+            expect("no lunge below 7 hunger in survival", !com.craisinlord.fightclub.combat.SpearLunge.jab(player));
+            player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            expect("creative lunges at any hunger", com.craisinlord.fightclub.combat.SpearLunge.jab(player));
+            player.getFoodData().setFoodLevel(20);
+            com.craisinlord.fightclub.combat.SpearLunge.clear(player);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(spear()));
+            expect("a spear without lunge doesn't lunge", !com.craisinlord.fightclub.combat.SpearLunge.jab(player));
+            player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(server, new ItemStack(spear()), lungeKey(), 3));
+            player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        }));
+        STEPS.put(t += 20, () -> {
+            if (mc.player == null) return;
+            mc.player.setYRot(0.0F);
+            mc.player.setXRot(-30.0F);
+            mc.player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            VALUES.put("lunge_x", (float) mc.player.getX());
+            VALUES.put("lunge_z", (float) mc.player.getZ());
+            ((com.craisinlord.fightclub.mixin.MinecraftAccessor) mc).fightClub$startAttack();
+        });
+        STEPS.put(t += 25, () -> {
+            if (mc.player == null) return;
+            double dx = mc.player.getX() - VALUES.get("lunge_x"), dz = mc.player.getZ() - VALUES.get("lunge_z");
+            double moved = Math.sqrt(dx * dx + dz * dz);
+            log("lunge III jab from the attack key moved " + moved + " blocks");
+            expect("a lunge III jab from the attack key lunges once, about 2.6 blocks (" + moved + ")", moved > 1.5 && moved < 4.0);
+        });
+        return t;
     }
 
     private static LivingEntity facing(LivingEntity mob, float yaw) {

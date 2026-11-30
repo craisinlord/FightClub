@@ -17,6 +17,7 @@ public final class CombatChargeState {
     public static final byte BASH = 2;
     public static final byte MISS_SWING = 10;
     public static final byte LONGSWORD_SWING = 11;
+    public static final byte SPEAR_JAB = 12;
     private static final Map<UUID, ChargeState> CHARGES = new ConcurrentHashMap<>();
 
     private CombatChargeState() {}
@@ -31,6 +32,7 @@ public final class CombatChargeState {
             MaceHitStreak.onMiss(player);
         }
         else if (action == LONGSWORD_SWING) LongswordSpin.missSwing(player);
+        else if (action == SPEAR_JAB) SpearLunge.jab(player);
     }
 
     private static void begin(Player player) {
@@ -282,6 +284,7 @@ public final class CombatChargeState {
         CombatEnchantments.clear(player);
         DelayedAttacks.clear(player);
         LongswordSpin.clear(player);
+        SpearLunge.clear(player);
         LAST_POSITION.remove(player.getUUID());
         boolean wasPouncing = POUNCES.remove(player.getUUID()) != null;
         if (CHARGES.remove(player.getUUID()) != null || wasPouncing) BetterCombatCompat.setChargeActive(player, false);
