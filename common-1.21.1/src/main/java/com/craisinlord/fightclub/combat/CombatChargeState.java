@@ -16,15 +16,22 @@ public final class CombatChargeState {
     public static final byte RELEASE = 1;
     public static final byte BASH = 2;
     public static final byte MISS_SWING = 10;
+    public static final byte DUAL_NEXT = 20;
     public static final byte LONGSWORD_SWING = 11;
     public static final byte SPEAR_JAB = 12;
     private static final Map<UUID, ChargeState> CHARGES = new ConcurrentHashMap<>();
+    private static final java.util.Set<UUID> OFFHAND_NEXT = ConcurrentHashMap.newKeySet();
 
     private CombatChargeState() {}
 
     public static void handle(Player player, byte action) { handle(player, action, -1); }
 
     public static void handle(Player player, byte action, int targetId) {
+        if (action == DUAL_NEXT) {
+            if (targetId == 1) OFFHAND_NEXT.add(player.getUUID());
+            else OFFHAND_NEXT.remove(player.getUUID());
+            return;
+        }
         if (action == START) begin(player);
         else if (action == RELEASE) release(player, targetId);
         else if (action == BASH) CombatVanillaRules.shieldBash(player);
@@ -279,7 +286,12 @@ public final class CombatChargeState {
         return spec == null ? 20 : Math.max(1, spec.chargeTicks());
     }
 
+    public static boolean offhandSwingNext(Player player) {
+        return OFFHAND_NEXT.contains(player.getUUID()) && CombatVanillaRules.dualWielding(player);
+    }
+
     public static void clear(Player player) {
+        OFFHAND_NEXT.remove(player.getUUID());
         MaceHitStreak.reset(player);
         CombatEnchantments.clear(player);
         DelayedAttacks.clear(player);

@@ -1,0 +1,7 @@
+{
+  "values": [
+    {"id": "fight_club:curiosities/invar/longsword", "required": false},
+    {"id": "fight_club:curiosities/invar/spear", "required": false},
+    {"id": "fight_club:curiosities/invar/dagger", "required": false}
+  ]
+}

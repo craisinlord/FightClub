@@ -36,6 +36,7 @@ public abstract class ItemDefaultsMixin {
                                                  CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
         Item item = (Item) (Object) this;
         if (!fightClub$isBlockingSword(item)) return;
+        if (hand == InteractionHand.OFF_HAND && !com.craisinlord.fightclub.combat.CombatVanillaRules.isSword(player.getMainHandItem())) return;
         if (hand == InteractionHand.MAIN_HAND && com.craisinlord.fightclub.combat.CombatWeapons.isShield(player.getOffhandItem())) return;
         if (CombatRecovery.active(player)) cir.setReturnValue(InteractionResultHolder.fail(player.getItemInHand(hand)));
         else { player.startUsingItem(hand); cir.setReturnValue(InteractionResultHolder.consume(player.getItemInHand(hand))); }

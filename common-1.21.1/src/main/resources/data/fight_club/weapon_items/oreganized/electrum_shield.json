@@ -1,0 +1,9 @@
+{
+  "weapon": "shield",
+  "spec": {
+    "charge_knockback": 1.8,
+    "recovery_ticks": 14,
+    "bash_hit_cooldown_ticks": 50
+  },
+  "items": ["oreganized:electrum_shield"]
+}

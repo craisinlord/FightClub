@@ -18,7 +18,7 @@
     "item": "minecraft:netherite_upgrade_smithing_template"
   },
   "base": {
-    "item": "fight_club:diamond_dagger"
+    "tag": "fight_club:daggers/diamond"
   },
   "addition": {
     "item": "caverns_and_chasms:necromium_ingot"

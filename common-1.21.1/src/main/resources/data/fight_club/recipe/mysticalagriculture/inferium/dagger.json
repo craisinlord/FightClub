@@ -28,7 +28,7 @@
       "item": "mysticalagriculture:inferium_ingot"
     },
     "W": {
-      "item": "fight_club:diamond_dagger"
+      "tag": "fight_club:daggers/diamond"
     }
   },
   "result": {

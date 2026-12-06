@@ -62,6 +62,14 @@ public final class CombatWeaponItem extends Item {
     }
 
     @Override
+    public Component getName(ItemStack stack) {
+        if (weapon.equals("dagger") && CombatWeapons.knifeNames() && getDescriptionId().startsWith("item.fight_club.")) {
+            return Component.translatable(getDescriptionId().replaceAll("dagger$", "knife"));
+        }
+        return super.getName(stack);
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, display, tooltip, flag);

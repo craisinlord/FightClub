@@ -30,8 +30,9 @@ This README is for players, modpack developers and mod developers. Pack develope
 | Simply Swords | Optional; see [Simply Swords](#simply-swords) |
 | Spartan Weaponry Reborn or Spartan Weaponry Unofficial | Optional (NeoForge); see [Spartan Weaponry](#spartan-weaponry) |
 | Farmer's Delight or Farmer's Delight Refabricated | Optional; see [Farmer's Delight](#farmers-delight) |
+| Shield Expansion | Optional; see [Modded shields](#modded-shields) |
 | JEI | Optional; hidden Fight Club weapons stay out of its item list, see [Weapon mods](#weapon-mods) |
-| Ice and Fire, Antarchy, The Aether, Twilight Forest, Mekanism, Deeper and Darker, The Undergarden, Oreganized, Caverns & Chasms, Born in Chaos, Eidolon, Galosphere | Optional; each adds weapon materials, see [Built-in mod compatibility](#built-in-mod-compatibility) (1.21.1 only) |
+| Ice and Fire, Antarchy, The Aether, Twilight Forest, Mekanism, Deeper and Darker, The Undergarden, Oreganized, Caverns & Chasms, Born in Chaos, Eidolon, Galosphere, Curiosities | Optional; each adds weapon materials, see [Built-in mod compatibility](#built-in-mod-compatibility) (1.21.1 only) |
 
 Fight Club is needed on both the server and the client.
 
@@ -45,7 +46,7 @@ Fight Club is needed on both the server and the client.
 | Dagger | Fast stab | Pounce on the mob nearest your crosshair for a big hit | Throw | The pounce target is outlined while the charge is ready. |
 | Trident (vanilla) | Thrust that pierces like a spear | Lower and charge like a spear | Throw (vanilla) | Unenchanted tridents get Loyalty III. |
 | Mace (vanilla) | Sweeps | Charge a smash: release on the ground to hit everything in front of you, or while falling to smash the mob in front of or below you | | Each consecutive hit attacks faster (up to 3 stacks); a miss or a pause ends the streak. |
-| Shield (vanilla) | | | Block, within a narrower frontal angle | Press attack while blocking to bash enemies back. |
+| Shield (vanilla and modded) | | | Block, within a narrower frontal angle | Press attack while blocking to bash enemies back. Works with any other mod's shield too. |
 
 Charged hits and throws start a short **recovery**: the weapon lowers, the hotbar slot shows a cooldown, and the weapon can't be used until it ends.
 
@@ -199,8 +200,8 @@ When one of these mods is installed, Fight Club registers a longsword, spear and
 
 | Material | Enabled by | Item folder | Durability | Longsword / spear / dagger damage | Recipe | Repaired with |
 | --- | --- | --- | --- | --- | --- | --- |
-| Silver | Ice and Fire, Eidolon, Caverns & Chasms, Galosphere or Oreganized | `generic/silver` | 460 | 9.8 / 5.6 / 2.8 | `#c:ingots/silver` and sticks | `#c:ingots/silver` |
-| Electrum | Oreganized | `oreganized/electrum` | 1561 | 11.9 / 6.8 / 3.4 | Smithing: diamond Fight Club weapon + electrum ingot | Electrum ingot |
+| Silver | Ice and Fire, Eidolon, Caverns & Chasms, Galosphere, Oreganized or Oreganized Argentum | `generic/silver` | 460 | 9.8 / 5.6 / 2.8 | `#c:ingots/silver` and sticks | `#c:ingots/silver` |
+| Electrum | Oreganized or Oreganized Electrum | `oreganized/electrum` | 1561 | 11.9 / 6.8 / 3.4 | Smithing: diamond Fight Club weapon + electrum ingot | Electrum ingot |
 | Necromium | Caverns & Chasms | `caverns_and_chasms/necromium` | 2031 | 13.3 / 7.6 / 3.8 | Smithing: diamond Fight Club weapon + necromium ingot | Necromium ingot |
 | Dark metal | Born in Chaos | `born_in_chaos/dark_metal` | 1100 | 12.6 / 7.2 / 3.6 | Dark metal ingots and a bone handle | Dark metal ingot |
 | Dragonbone | Ice and Fire | `iceandfire/dragonbone` | 1660 | 13.3 / 7.6 / 3.8 | Dragonbone and witherbone | Dragonbone |
@@ -225,10 +226,14 @@ When one of these mods is installed, Fight Club registers a longsword, spear and
 | Froststeel | The Undergarden | `undergarden/froststeel` | 575 | 9.8 / 5.6 / 2.8 | Froststeel ingots and sticks | Froststeel ingot |
 | Utherium | The Undergarden | `undergarden/utherium` | 1279 | 12.6 / 7.2 / 3.6 | Utherium crystals and sticks | Utherium crystal |
 | Forgotten | The Undergarden | `undergarden/forgotten` | 1876 | 11.9 / 6.8 / 3.4 | Smithing: cloggrum weapon + forgotten template + forgotten ingot | Forgotten ingot |
+| Aluminum | Curiosities | `curiosities/aluminum` | 250 | 9.8 / 5.6 / 2.8 | Smithing: iron Fight Club weapon + aluminum template + aluminum ingot | Aluminum ingot |
+| Invar | Curiosities | `curiosities/invar` | 2031 | 11.9 / 6.8 / 3.4 | Smithing: diamond Fight Club weapon + netherite template + invar ingot | Invar ingot |
 
 The damage column is the bundled spec; pack developers can change it like any other [weapon spec](#weapon-specs). The flamed, iced and electrified dragonbone and the three dragonsteels share one row each because their stats match. Dragonsteel follows Ice and Fire's `dragonSteelBaseDamage` and `dragonSteelBaseDurability` settings: the damage numbers are for the default of 25 and scale with it, so a modpack that buffs or nerfs Ice and Fire's dragonsteel sword moves Fight Club's dragonsteel weapons the same way. The Ultimate weapons are new Fight Club items alongside Antarchy's own ultimate sword and basilisk dagger; they don't replace them.
 
 The Mekanism materials are enabled by Mekanism itself, which provides the ingots; Mekanism Tools isn't needed.
+
+Oreganized can be installed whole or as its separate modules. Electrum weapons need the full mod or its Electrum module, and silver weapons work with the full mod or its Argentum module.
 
 ### Material perks
 
@@ -251,8 +256,14 @@ Compat weapons keep what the source mod's own sword does. Perks apply to all thr
 | Froststeel | Hits apply the Undergarden's Chilly effect (level III, 30 seconds) |
 | Utherium | 1.5x damage against Rotspawn |
 | Forgotten | 1.5x damage against Undergarden creatures, except bosses |
+| Aluminum | +1 reach on the spear and dagger, from Curiosities' own aluminum tool bonus. The longsword doesn't get it, since it already has the longest sweep. |
+| Invar | Curiosities' armor piercing (+15%); fire-resistant item |
 
 Bronze, lapis lazuli, osmium, steel, resonarium, cloggrum, electrum, necromium, plain dragonbone and ultimate have no perk, because the source mod's sword has none. Perk tooltips use the source mod's own text where it has one.
+
+### Modded shields
+
+Shield bash and the narrower block angle work on every mod's shields, not just vanilla's: anything that is a shield item or is in the `c:tools/shield` tag. With Shield Expansion, its shields bash at strengths that follow their tier: wooden and golden shields push less, wooden ones recover slowest, and diamond and netherite push hardest. Oreganized's electrum shield recovers fastest. The tier settings are mapping files under `data/fight_club/weapon_items/shieldexp/`, and a datapack can map any other shield the same way.
 
 ### Better Combat
 

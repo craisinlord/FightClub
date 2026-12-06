@@ -18,7 +18,7 @@
     "item": "deeperdarker:warden_upgrade_smithing_template"
   },
   "base": {
-    "item": "fight_club:netherite_dagger"
+    "tag": "fight_club:daggers/netherite"
   },
   "addition": {
     "item": "deeperdarker:reinforced_echo_shard"

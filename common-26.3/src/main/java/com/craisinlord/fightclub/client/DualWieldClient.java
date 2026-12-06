@@ -13,12 +13,14 @@ public final class DualWieldClient {
 
     public static InteractionHand attackHand(Minecraft client, InteractionHand hand) {
         if (client.player == null || BetterCombatCompat.isLoaded() || !CombatVanillaRules.dualWielding(client.player)) {
+            if (offNext) CombatInputClient.sendDualNext(false);
             offNext = false;
             return hand;
         }
         if (hand != InteractionHand.MAIN_HAND || client.hitResult != null && client.hitResult.getType() == HitResult.Type.BLOCK) return hand;
         InteractionHand swing = offNext ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         offNext = !offNext;
+        CombatInputClient.sendDualNext(offNext);
         return swing;
     }
 }

@@ -3,14 +3,24 @@
     {
       "condition": "fabric:any_mods_loaded",
       "values": [
-        "oreganized"
+        "oreganized",
+        "oreganized_electrum"
       ]
     }
   ],
   "neoforge:conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "oreganized"
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "oreganized"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "oreganized_electrum"
+        }
+      ]
     }
   ],
   "type": "minecraft:smithing_transform",
@@ -18,7 +28,7 @@
     "item": "oreganized:electrum_upgrade_smithing_template"
   },
   "base": {
-    "item": "fight_club:diamond_dagger"
+    "tag": "fight_club:daggers/diamond"
   },
   "addition": {
     "item": "oreganized:electrum_ingot"

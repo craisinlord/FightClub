@@ -44,7 +44,8 @@ public abstract class ItemStackWeaponItemsMixin {
         if (!fightClub$ownsUse(stack)) return;
         ExternalWeapons.Entry external = CombatWeapons.external(stack.getItem());
         if (external.weapon().equals("sword")) {
-            if (hand == InteractionHand.MAIN_HAND && CombatWeapons.isShield(player.getOffhandItem())) {
+            if (hand == InteractionHand.MAIN_HAND && CombatWeapons.isShield(player.getOffhandItem())
+                    || hand == InteractionHand.OFF_HAND && !CombatVanillaRules.isSword(player.getMainHandItem())) {
                 cir.setReturnValue(InteractionResult.PASS);
             } else if (CombatRecovery.active(player)) {
                 cir.setReturnValue(InteractionResult.FAIL);
@@ -103,5 +104,13 @@ public abstract class ItemStackWeaponItemsMixin {
         ItemStack stack = (ItemStack) (Object) this;
         ExternalWeapons.Entry external = CombatWeapons.external(stack.getItem());
         if (external != null) CombatWeaponItem.afterHit(external.material(), external.weapon(), target, attacker);
+    }
+
+    @Inject(method = "postHurtEnemy", at = @At("HEAD"), cancellable = true)
+    private void fightClub$offhandSwingDurability(LivingEntity target, LivingEntity attacker, CallbackInfo ci) {
+        if (!(attacker instanceof Player player) || player.level().isClientSide() || (Object) this != player.getMainHandItem()
+                || !com.craisinlord.fightclub.combat.CombatChargeState.offhandSwingNext(player)) return;
+        ci.cancel();
+        player.getOffhandItem().postHurtEnemy(target, player);
     }
 }

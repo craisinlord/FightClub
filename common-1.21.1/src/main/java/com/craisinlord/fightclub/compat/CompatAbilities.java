@@ -184,7 +184,7 @@ public final class CompatAbilities {
         Item.Properties properties = new Item.Properties();
         switch (material) {
             case FIERY -> properties.fireResistant().rarity(Rarity.UNCOMMON);
-            case REFINED_OBSIDIAN -> properties.fireResistant();
+            case REFINED_OBSIDIAN, INVAR -> properties.fireResistant();
             case WARDEN -> properties.rarity(Rarity.RARE).fireResistant();
             case UTHERIUM -> properties.rarity(extendedRarity("UNDERGARDEN_UTHERIUM"));
             case FORGOTTEN -> properties.rarity(extendedRarity("UNDERGARDEN_FORGOTTEN"));

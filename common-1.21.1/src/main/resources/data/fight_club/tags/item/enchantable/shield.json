@@ -4,6 +4,10 @@
     {
       "id": "#c:tools/shield",
       "required": false
+    },
+    {
+      "id": "#forge:shields",
+      "required": false
     }
   ]
 }

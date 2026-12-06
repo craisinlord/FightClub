@@ -1,0 +1,9 @@
+{
+  "weapon": "shield",
+  "spec": {
+    "charge_knockback": 2.0,
+    "recovery_ticks": 16,
+    "bash_hit_cooldown_ticks": 50
+  },
+  "items": ["shieldexp:netherite_shield"]
+}

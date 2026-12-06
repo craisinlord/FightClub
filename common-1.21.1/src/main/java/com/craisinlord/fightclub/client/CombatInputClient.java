@@ -183,6 +183,10 @@ public final class CombatInputClient {
         }
     }
 
+    public static void sendDualNext(boolean offhand) {
+        sender.accept(new CombatActionPayload(CombatChargeState.DUAL_NEXT, offhand ? 1 : 0));
+    }
+
     public static void setSender(Consumer<CustomPacketPayload> packetSender) {
         sender = packetSender;
     }

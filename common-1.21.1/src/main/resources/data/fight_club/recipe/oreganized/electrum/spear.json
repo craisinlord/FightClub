@@ -3,14 +3,24 @@
     {
       "condition": "fabric:any_mods_loaded",
       "values": [
-        "oreganized"
+        "oreganized",
+        "oreganized_electrum"
       ]
     }
   ],
   "neoforge:conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "oreganized"
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "oreganized"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "oreganized_electrum"
+        }
+      ]
     }
   ],
   "type": "minecraft:smithing_transform",

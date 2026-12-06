@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:any_mods_loaded",
+      "values": [
+        "curiosities"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "curiosities"
+    }
+  ],
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "minecraft:netherite_upgrade_smithing_template"
+  },
+  "base": {
+    "tag": "fight_club:daggers/diamond"
+  },
+  "addition": {
+    "tag": "c:ingots/invar"
+  },
+  "result": {
+    "id": "fight_club:curiosities/invar/dagger",
+    "count": 1
+  }
+}

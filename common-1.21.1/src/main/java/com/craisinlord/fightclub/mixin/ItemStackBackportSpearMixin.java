@@ -111,4 +111,12 @@ public abstract class ItemStackBackportSpearMixin {
         ExternalWeapons.Entry external = CombatWeapons.external(stack.getItem());
         if (external != null) CombatWeaponItem.afterHit(external.material(), external.weapon(), target, attacker);
     }
+
+    @Inject(method = "postHurtEnemy", at = @At("HEAD"), cancellable = true)
+    private void fightClub$offhandSwingDurability(LivingEntity target, Player attacker, CallbackInfo ci) {
+        if (attacker.level().isClientSide() || (Object) this != attacker.getMainHandItem()
+                || !com.craisinlord.fightclub.combat.CombatChargeState.offhandSwingNext(attacker)) return;
+        ci.cancel();
+        attacker.getOffhandItem().postHurtEnemy(target, attacker);
+    }
 }

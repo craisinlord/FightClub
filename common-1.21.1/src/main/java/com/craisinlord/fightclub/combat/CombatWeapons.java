@@ -91,11 +91,15 @@ public final class CombatWeapons {
         return external != null && external.specStats();
     }
 
+    private static final net.minecraft.tags.TagKey<Item> SHIELD_TAG = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "tools/shield"));
+
     public static boolean isShield(ItemStack stack) {
         if (stack.isEmpty()) return false;
         if (stack.is(net.minecraft.world.item.Items.SHIELD)) return true;
         ExternalWeapons.Entry external = ExternalWeapons.get(stack.getItem());
-        return external != null && external.weapon().equals("shield");
+        if (external != null) return external.weapon().equals("shield");
+        return stack.getItem() instanceof net.minecraft.world.item.ShieldItem || stack.is(SHIELD_TAG);
     }
 
     public static WeaponSpec shieldSpec(ItemStack stack) {
@@ -105,6 +109,13 @@ public final class CombatWeapons {
             if (spec != null) return spec;
         }
         return WeaponSpecs.getOrLoadBuiltin("base", "shield");
+    }
+
+    private static Boolean knifeNames;
+
+    public static boolean knifeNames() {
+        if (knifeNames == null) knifeNames = CombatPlatform.isModLoaded("farmersdelight");
+        return knifeNames;
     }
 
     public static boolean is(Item item, String weapon) {

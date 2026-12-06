@@ -14,9 +14,9 @@ import java.util.List;
 import java.util.function.Predicate;
 
 public enum CompatMaterial implements Tier {
-    SILVER("generic", "silver", List.of("iceandfire", "eidolon", "caverns_and_chasms", "galosphere", "oreganized"),
+    SILVER("generic", "silver", List.of("iceandfire", "eidolon", "caverns_and_chasms", "galosphere", "oreganized", "oreganized_argentum"),
             460, 2.0f, 2, 14, "#c:ingots/silver"),
-    ELECTRUM("oreganized", "electrum", List.of("oreganized"), 1561, 3.0f, 4, 14, "oreganized:electrum_ingot"),
+    ELECTRUM("oreganized", "electrum", List.of("oreganized", "oreganized_electrum"), 1561, 3.0f, 4, 14, "oreganized:electrum_ingot"),
     NECROMIUM("caverns_and_chasms", "necromium", List.of("caverns_and_chasms"), 2031, 4.0f, 4, 15, "caverns_and_chasms:necromium_ingot"),
     DARK_METAL("born_in_chaos", "dark_metal", List.of("born_in_chaos_v1"), 1100, 3.0f, 4, 10, "born_in_chaos_v1:dark_metal_ingot"),
     DRAGONSTEEL_FIRE("iceandfire", "dragonsteel_fire", List.of("iceandfire"), 8000, 4.0f, 5, 10, "iceandfire:dragonsteel_fire_ingot"),
@@ -52,7 +52,9 @@ public enum CompatMaterial implements Tier {
     TERTIUM("mysticalagriculture", "tertium", List.of("mysticalagriculture"), 4000, 9.0f, 4, 16, "mysticalagriculture:tertium_ingot"),
     IMPERIUM("mysticalagriculture", "imperium", List.of("mysticalagriculture"), 6000, 13.0f, 4, 18, "mysticalagriculture:imperium_ingot"),
     SUPREMIUM("mysticalagriculture", "supremium", List.of("mysticalagriculture"), 0, 20.0f, 4, 20, "mysticalagriculture:supremium_ingot"),
-    AWAKENED_SUPREMIUM("mysticalagriculture", "awakened_supremium", List.of("mysticalagriculture"), 0, 25.0f, 4, 22, "mysticalagriculture:awakened_supremium_ingot");
+    AWAKENED_SUPREMIUM("mysticalagriculture", "awakened_supremium", List.of("mysticalagriculture"), 0, 25.0f, 4, 22, "mysticalagriculture:awakened_supremium_ingot"),
+    ALUMINUM("curiosities", "aluminum", List.of("curiosities"), 250, 2.0f, 2, 14, "#c:ingots/aluminum"),
+    INVAR("curiosities", "invar", List.of("curiosities"), 2031, 3.0f, 4, 15, "#c:ingots/invar");
 
     public static final List<String> WEAPONS = List.of("longsword", "spear", "dagger");
 

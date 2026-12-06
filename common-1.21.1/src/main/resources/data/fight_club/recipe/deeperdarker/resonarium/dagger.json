@@ -18,7 +18,7 @@
     "item": "deeperdarker:resonarium_upgrade_smithing_template"
   },
   "base": {
-    "item": "fight_club:diamond_dagger"
+    "tag": "fight_club:daggers/diamond"
   },
   "addition": {
     "item": "deeperdarker:resonarium_plate"

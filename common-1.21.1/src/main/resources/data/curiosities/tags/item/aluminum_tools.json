@@ -1,0 +1,6 @@
+{
+  "values": [
+    {"id": "fight_club:curiosities/aluminum/spear", "required": false},
+    {"id": "fight_club:curiosities/aluminum/dagger", "required": false}
+  ]
+}
