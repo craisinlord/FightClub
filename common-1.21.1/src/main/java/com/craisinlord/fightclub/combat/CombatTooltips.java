@@ -88,7 +88,7 @@ public final class CombatTooltips {
         boolean charge = on(com.craisinlord.fightclub.CombatConfig.CHARGED_ATTACKS);
         boolean toss = com.craisinlord.fightclub.CombatConfig.throwing(kind);
         switch (kind) {
-            case "sword" -> { if (on(com.craisinlord.fightclub.CombatConfig.SWORD_BLOCKING)) parts.add("block"); if (on(com.craisinlord.fightclub.CombatConfig.DUAL_WIELDING)) parts.add("dual"); }
+            case "sword" -> { if (com.craisinlord.fightclub.compat.MallardGuardCompat.swordBlocking()) parts.add("block"); if (on(com.craisinlord.fightclub.CombatConfig.DUAL_WIELDING)) parts.add("dual"); }
             case "longsword" -> { if (on(com.craisinlord.fightclub.CombatConfig.LONGSWORD_SPIN)) parts.add("spin"); if (on(com.craisinlord.fightclub.CombatConfig.LONGSWORD_OFFHAND)) parts.add("offhand"); }
             case "spear" -> { if (charge) parts.add(toss ? "charge" : "charge_use"); if (toss) parts.add("throw"); }
             case "dagger" -> { if (charge) parts.add(toss ? "stab" : "stab_use"); if (toss) parts.add("throw"); }
@@ -113,12 +113,12 @@ public final class CombatTooltips {
         if (spec.attackStyle() == WeaponSpec.AttackStyle.THRUST && spec.penetrationCount() > 0
                 && on(com.craisinlord.fightclub.CombatConfig.PENETRATION)) lines.add(stat("pierce", spec.penetrationCount()));
         if ("trident".equals(kind)) lines.add(stat("tide", number(CombatEnchantments.TIDE_BONUS)));
-        if (spec.blocking() && !shield && on(com.craisinlord.fightclub.CombatConfig.SWORD_BLOCKING)) {
+        if (spec.blocking() && !shield && com.craisinlord.fightclub.compat.MallardGuardCompat.swordBlocking()) {
             lines.add(stat("block", Math.round((1.0F - spec.blockingDamageMultiplier()) * 100.0F)));
         }
         if ("sword".equals(kind) && on(com.craisinlord.fightclub.CombatConfig.DUAL_WIELDING)) {
             lines.add(stat("dual", Math.round(spec.dualWieldSpeedBonus() * 100.0F),
-                    Math.round((1.0F - (spec.blocking() && on(com.craisinlord.fightclub.CombatConfig.SWORD_BLOCKING) ? spec.dualBlockingDamageMultiplier() : 1.0F)) * 100.0F)));
+                    Math.round((1.0F - (spec.blocking() && com.craisinlord.fightclub.compat.MallardGuardCompat.swordBlocking() ? spec.dualBlockingDamageMultiplier() : 1.0F)) * 100.0F)));
         }
         if (spec.chargeTicks() > 0 && spec.chargeDamage() > 0.0F && on(com.craisinlord.fightclub.CombatConfig.CHARGED_ATTACKS)
                 && (!"mace".equals(kind) || on(com.craisinlord.fightclub.CombatConfig.MACE_CHARGE))) {

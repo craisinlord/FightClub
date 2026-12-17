@@ -18,6 +18,7 @@ public final class CombatConfig {
     private static Path file;
 
     public static final String SWORD_BLOCKING = gameplay("sword_blocking", true, "Right-click with a sword to block frontal attacks.");
+    public static final String MALLARD_GUARD_SWORD_BLOCKING = gameplay("mallard_guard_sword_blocking", false, "With Mallard Guard installed: right-click with a sword uses Fight Club's sword block instead of Mallard Guard's parry. Off: Mallard Guard handles sword defense.");
     public static final String DUAL_WIELDING = gameplay("dual_wielding", true, "With a sword in each hand, attacks are faster and alternate between the blades, and blocking crosses both swords to stop more damage (weapons/<material>/sword.json).");
     public static final String SHIELD_BASH = gameplay("shield_bash", true, "Press attack while blocking with a shield to bash enemies back.");
     public static final String NARROW_SHIELD = gameplay("narrow_shield_angle", true, "Shields only block within their blocking angle (weapons/base/shield.json) instead of vanilla's 180 degrees.");
@@ -42,6 +43,8 @@ public final class CombatConfig {
     public static final String NO_ANVIL_LIMIT = option("vanilla", "remove_anvil_limit", true, true, false, "Remove the anvil's \"Too Expensive!\" limit. XP costs still rise as in vanilla.");
     public static final String POTION_STACK = option("vanilla", "potion_stack_size", 16, false, true, "Stack size for potions, splash potions and lingering potions (1 = vanilla). Needs a restart.");
     public static final String ANIMATIONS = option("client", "animations", true, false, false, "Fight Club's weapon poses and attack animations (first and third person).");
+    public static final String MATCH_HELD_MODELS = option("client", "match_held_models", true, false, false, "Resize and turn other mods' daggers, longswords and spears in hand to line up with Fight Club's own. Off: they keep the size and angle their own model sets. To turn it off for single weapons, use \"match_held_model\": false in their weapon_items file.");
+    public static final String PUNCHY_SPECIAL_POSES = option("client", "punchy_special_poses", true, false, false, "With Punchy! installed: Fight Club still draws its first-person charges, spins, throws, blocks and recovery, and Punchy! animates holding and normal swings. Off: Punchy! animates everything in first person.");
     public static final String SWING_SOUNDS = option("client", "swing_whooshes", false, false, false, "Whooshes on every swing with a sword, dagger, longsword, axe, mace, spear or trident, hit or miss. Always off with Better Combat, which has its own.");
     public static final String SWING_THROUGH_GRASS = option("client", "swing_through_grass", true, false, false, "Attacks go through grass, flowers and other blocks you can walk through to hit the mob behind them.");
     public static final String CHARGE_INDICATOR = option("client", "charge_indicator", true, false, false, "Show charge progress on the attack indicator while holding a charge.");

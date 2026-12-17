@@ -4,7 +4,7 @@ Fight Club is a combat overhaul for Minecraft 1.21.1 on Fabric and NeoForge. It 
 
 This README is for players, modpack developers and mod developers. Pack developers mostly need [Configuration](#configuration), [Weapon specs](#weapon-specs) and, if the pack has other weapon mods, [Weapon mods](#weapon-mods). Mod developers adding weapons should read [Java API](#java-api).
 
-**Version parity.** The development workspace also contains forward-port targets for Minecraft 26.1, 26.2 and 26.3 on Fabric and NeoForge. Those ports are still in progress and not ready for release. They use vanilla's spears instead of Fight Club's, and don't have the [built-in mod compatibility](#built-in-mod-compatibility) materials or the [Java API](#java-api) yet. [Weapon mods](#weapon-mods) support is in them; see [On 26.x](#on-26x). Everything else below describes the 1.21.1 builds.
+**Version parity.** The development workspace also contains forward-port targets for Minecraft 26.1, 26.3 and 26.4 on Fabric and NeoForge. Those ports are still in progress and not ready for release. They use vanilla's spears instead of Fight Club's, and don't have the [built-in mod compatibility](#built-in-mod-compatibility) materials or the [Java API](#java-api) yet. [Weapon mods](#weapon-mods) support is in them; see [On 26.x](#on-26x). Everything else below describes the 1.21.1 builds.
 
 ## Contents
 
@@ -82,6 +82,7 @@ On a server, the server's `[gameplay]` and `[vanilla]` values are sent to every 
 | `vanilla` | `remove_anvil_limit` | `true` | Removes "Too Expensive!". XP costs still rise as in vanilla. |
 | `vanilla` | `potion_stack_size` | `16` | Stack size for potions, splash potions and lingering potions, 1 to 64 (1 = vanilla). Needs a restart. |
 | `client` | `animations` | `true` | Fight Club's weapon poses and attack animations. |
+| `client` | `match_held_models` | `true` | Resize and turn other mods' daggers, longswords and spears in hand to line up with Fight Club's own. Off: they keep the size and angle their own model sets. |
 | `client` | `swing_whooshes` | `false` | Whooshes on every swing with a sword, dagger, longsword, axe, mace, spear or trident, hit or miss. Always off with Better Combat, which has its own. |
 | `client` | `swing_through_grass` | `true` | Attacks go through grass, flowers and other blocks you can walk through to hit the mob behind them. |
 | `client` | `charge_indicator` | `true` | Show charge progress on the attack indicator. |
@@ -174,6 +175,7 @@ A datapack can give another mod's item a Fight Club weapon's moves, with no code
 | `items` | required | Item ids, or item tags starting with `#`. Ids of mods that aren't installed are skipped, so one file can cover optional mods |
 | `right_click` | `true` | Right click throws daggers and spears and charges the longsword spin. Set it to `false` for items that already do something on right click; they keep that and still get the left-click moves |
 | `spec_stats` | `false` | Replace the item's own attack damage and speed with the spec's. By default the item keeps its own, and the spec supplies everything else (reach, sweeps, charges, throws, recovery) |
+| `match_held_model` | `true` | Resize and turn the held dagger, longsword or spear to line up with Fight Club's own. Set it to `false` for models that come out too big or facing the wrong way; they keep the size and angle their own model sets. The `match_held_models` config option turns this off for every weapon |
 | `spec` | none | Spec fields that differ from the material's spec, such as `charge_damage` or `throw_damage`. The items get their own copy of the spec with these fields replaced, so each weapon's ability damage can be tuned on its own. Setting `attack_damage` to the item's own damage makes its abilities hit exactly as hard as the material's Fight Club weapon |
 | `replaces` | none | Fight Club items these items take the place of: a list of materials such as `["iron", "gold"]`, or `"all"` for wood through netherite. When one of the listed item ids is installed, Fight Club's `<material>_<weapon>` items lose their recipes and leave the creative tab, JEI and mob spawns. Existing ones keep working. The `hide_replaced_weapons` config option turns this off |
 
@@ -305,6 +307,7 @@ Every mapping is an ordinary [weapon item file](#other-mods-items) inside Fight 
 | Move a weapon to another type | Take its ids out of one file and add them to another. For example, to make Simply Swords' halberd a spear, remove the halberd ids from `simplyswords/longsword.json` and add them to `simplyswords/spear.json`. Keep each item in only one file. |
 | Change a weapon's ability damage | Add a `spec` block, such as `"spec": {"charge_damage": 18, "throw_damage": 9}`. See [Other mods' items](#other-mods-items) for how it scales. |
 | Keep an item's own right-click | Add `"right_click": false`. It keeps its right-click and still gets the left-click moves. |
+| Keep a weapon's own held size and angle | Add `"match_held_model": false` to its file, or set `match_held_models = false` in `config/fight_club.toml` for all of them. It keeps its moves and poses. |
 | Map another weapon mod | Write the same kind of file with that mod's item ids or tags. Ids of mods that aren't installed are skipped, so one datapack can cover mods a pack might not have. |
 
 Things worth knowing:
@@ -319,7 +322,7 @@ Things worth knowing:
 The 26.x builds include the same weapon mod support: the same mapping files, hiding, recipe removal, damage scaling and held poses, and the JEI plugin. The differences:
 
 - 26.x has vanilla spears instead of Fight Club's, so another mod's spear gets Fight Club's spear moves but doesn't hide anything, and vanilla's spears stay craftable.
-- Mod availability decides what works where. Silent Gear has NeoForge builds for 26.1 and 26.2, and Spartan Weaponry Unofficial has one for 26.1. Farmer's Delight Refabricated has Fabric builds for 26.1, 26.2 and 26.3, where its copper knife also hides Fight Club's copper dagger. Simply Swords and Spartan Weaponry Reborn have no 26.x release yet; their mapping files are included and take effect if they get one with the same item ids.
+- Mod availability decides what works where. Silent Gear has a NeoForge build for 26.1, and Spartan Weaponry Unofficial has one for 26.1. Farmer's Delight Refabricated has Fabric builds for 26.1 and 26.3, where its copper knife also hides Fight Club's copper dagger. Simply Swords and Spartan Weaponry Reborn have no 26.x release yet; their mapping files are included and take effect if they get one with the same item ids.
 
 ### Silent Gear
 

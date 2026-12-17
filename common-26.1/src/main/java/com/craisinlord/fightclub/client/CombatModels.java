@@ -1,5 +1,6 @@
 package com.craisinlord.fightclub.client;
 
+import com.craisinlord.fightclub.CombatConfig;
 import com.craisinlord.fightclub.FightClub;
 import com.craisinlord.fightclub.combat.CombatWeapons;
 import com.craisinlord.fightclub.combat.ExternalWeapons;
@@ -47,8 +48,13 @@ public final class CombatModels {
         return rollPivotZ;
     }
 
+    public static boolean keepsOwnHold(ItemStack stack) {
+        ExternalWeapons.Entry external = CombatWeapons.external(stack.getItem());
+        return external != null && (!external.matchHeldModel() || !CombatConfig.enabled(CombatConfig.MATCH_HELD_MODELS));
+    }
+
     public static ItemStack inHandReference(ItemStack stack, ItemDisplayContext context) {
-        if (stack.isEmpty() || !inHandContext(context)) return null;
+        if (stack.isEmpty() || !inHandContext(context) || keepsOwnHold(stack)) return null;
         ExternalWeapons.Entry external = CombatWeapons.external(stack.getItem());
         if (external == null) return null;
         Item item = REFERENCE_ITEMS.computeIfAbsent(external.weapon(), CombatModels::referenceItem);

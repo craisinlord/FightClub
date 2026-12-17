@@ -27,7 +27,7 @@ public final class ExternalWeapons {
     private static final Set<String> WEAPONS = Set.of("dagger", "longsword", "spear", "sword", "shield");
     private static final List<String> TIER_MATERIALS = List.of("wood", "stone", "copper", "iron", "gold", "diamond", "netherite");
 
-    public record Entry(String weapon, String material, boolean rightClick, boolean specStats) {}
+    public record Entry(String weapon, String material, boolean rightClick, boolean specStats, boolean matchHeldModel) {}
 
     private record Mappings(Map<Item, Entry> items, List<Map.Entry<TagKey<Item>, Entry>> tags) {
         static final Mappings EMPTY = new Mappings(Map.of(), List.of());
@@ -154,7 +154,8 @@ public final class ExternalWeapons {
                 }
                 Entry entry = new Entry(weapon, material,
                         !json.has("right_click") || json.get("right_click").getAsBoolean(),
-                        json.has("spec_stats") && json.get("spec_stats").getAsBoolean());
+                        json.has("spec_stats") && json.get("spec_stats").getAsBoolean(),
+                        !json.has("match_held_model") || json.get("match_held_model").getAsBoolean());
                 if (!json.has("spec") && WeaponSpecs.getOrLoadBuiltin(material, weapon) == null) {
                     LOGGER.warn("{}: no weapon spec {}/{} (add weapons/{}/{}.json); its items get no Fight Club stats",
                             file, material, weapon, material, weapon);

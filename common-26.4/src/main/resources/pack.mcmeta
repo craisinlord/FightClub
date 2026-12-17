@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "Fight Club",
+    "min_format": [
+      129,
+      0
+    ],
+    "max_format": [
+      129,
+      0
+    ]
+  }
+}

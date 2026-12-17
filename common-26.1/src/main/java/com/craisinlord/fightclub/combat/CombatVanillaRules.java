@@ -99,7 +99,7 @@ public final class CombatVanillaRules {
     }
 
     public static boolean swordBlocks(Player defender, Entity attacker) {
-        if (!com.craisinlord.fightclub.CombatConfig.enabled(com.craisinlord.fightclub.CombatConfig.SWORD_BLOCKING)
+        if (!com.craisinlord.fightclub.compat.MallardGuardCompat.swordBlocking()
                 || !defender.isUsingItem() || !isSword(defender.getUseItem()) || !(attacker instanceof LivingEntity)) return false;
         WeaponSpec spec = swordSpec(defender.getUseItem());
         return spec != null && spec.blocking() && frontal(defender, attacker, spec.blockingAngleDegrees());

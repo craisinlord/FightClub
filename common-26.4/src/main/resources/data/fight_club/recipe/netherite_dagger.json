@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": "fight_club:diamond_dagger",
+  "addition": "minecraft:netherite_ingot",
+  "result": {
+    "id": "fight_club:netherite_dagger",
+    "count": 1
+  }
+}
+

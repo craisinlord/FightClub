@@ -1,0 +1,23 @@
+{
+  "weapon": "dagger",
+  "material": "iron",
+  "spec": {
+    "attack_damage": 4.5
+  },
+  "items": [
+    "#spartan_weaponry_unofficial:dagger",
+    "spartan_weaponry_unofficial:tin_dagger",
+    "spartan_weaponry_unofficial:bronze_dagger",
+    "spartan_weaponry_unofficial:steel_dagger",
+    "spartan_weaponry_unofficial:silver_dagger",
+    "spartan_weaponry_unofficial:electrum_dagger",
+    "spartan_weaponry_unofficial:lead_dagger",
+    "spartan_weaponry_unofficial:nickel_dagger",
+    "spartan_weaponry_unofficial:invar_dagger",
+    "spartan_weaponry_unofficial:constantan_dagger",
+    "spartan_weaponry_unofficial:platinum_dagger",
+    "spartan_weaponry_unofficial:aluminum_dagger",
+    "spartan_weaponry_unofficial:custom_dagger"
+  ]
+}
+

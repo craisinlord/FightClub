@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.craisinlord.fightclub.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["AttackTickerAccessor", "ThrowablePotionItemMixin", "PlayerAttackDelayMixin", "ItemDefaultsMixin", "RecipeMapReplacedMixin", "RecipeMapAccessor", "ReloadableServerResourcesCaptureMixin", "SpearReachMixin", "ItemStackModifiersMixin", "LivingEntitySwingMixin", "MaceHitStreakMixin", "TridentItemMixin", "DaggerChargeImmunityMixin", "PlayerCritMixin", "WeaponEnchantableMixin", "LongswordSweepMixin", "ZombieWeaponsMixin", "MobLongswordReachMixin", "SkeletonKnifeMixin", "ItemStackWeaponItemsMixin", "ServerPunchSweepMixin", "PlayerAttackDamageMixin", "ThrownTridentCombatMixin", "RiptideSkewerMixin", "ItemEnchantmentsDescriptionMixin", "AttackRangeReachMixin"],
+  "client": ["AvatarRendererArmPoseMixin", "ItemModelResolverReferenceMixin", "ItemStackRenderStateAccessor", "LayerRenderStateAccessor", "AvatarRendererSpinMixin", "FirstPersonHandsSwapMixin", "GuiChargeIndicatorMixin", "GuiRiposteCooldownMixin", "HumanoidModelPoseMixin", "ItemInHandLayerMixin", "ItemInHandRendererMixin", "ItemInHandRendererTakeoverMixin", "ItemTransformSpinMixin", "LivingEntityDamageEventMixin", "MinecraftAccessor", "MinecraftInputMixin", "PounceFovMixin", "PounceOutlineMixin"],
+  "injectors": {"defaultRequire": 1}
+}
+

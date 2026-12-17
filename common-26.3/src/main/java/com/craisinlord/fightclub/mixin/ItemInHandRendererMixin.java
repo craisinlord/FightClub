@@ -9,6 +9,7 @@ import com.craisinlord.fightclub.client.CombatPoseConfig;
 import com.craisinlord.fightclub.combat.CombatChargeState;
 import com.craisinlord.fightclub.combat.WeaponKind;
 import com.craisinlord.fightclub.compat.BetterCombatCompat;
+import com.craisinlord.fightclub.compat.PunchyCompat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -33,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
-public abstract class ItemInHandRendererMixin {
+public abstract class ItemInHandRendererMixin implements com.craisinlord.fightclub.client.FirstPersonHands {
     @Unique
     private static final org.joml.Quaternionf HANDHELD_FIRST_PERSON_INVERSE =
             new org.joml.Quaternionf().rotationXYZ(0.0F, -90.0F * Mth.DEG_TO_RAD, 25.0F * Mth.DEG_TO_RAD).conjugate();
@@ -55,10 +56,20 @@ public abstract class ItemInHandRendererMixin {
     private void fightClub$render(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partialTick,
                                   float xRot, InteractionHand hand, float swingProgress, ItemStack stack, float equippedProgress,
                                   PoseStack poseStack, SubmitNodeCollector collector, int light, CallbackInfo ci) {
+        if (fightClub$drawHand(playerState, state, partialTick, xRot, hand, swingProgress, stack, equippedProgress, poseStack, collector, light, false)) ci.cancel();
+    }
+
+    @Override
+    public boolean fightClub$drawHand(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partialTick,
+                                      float xRot, InteractionHand hand, float swingProgress, ItemStack stack, float equippedProgress,
+                                      PoseStack poseStack, SubmitNodeCollector collector, int light, boolean force) {
         AbstractClientPlayer player = Minecraft.getInstance().player;
-        if (player == null || stack.isEmpty() || state.isScoping || stack.is(net.minecraft.world.item.Items.CROSSBOW)
+        if (player == null || stack.isEmpty()) return force;
+        if (state.isScoping || stack.is(net.minecraft.world.item.Items.CROSSBOW)
                 || stack.has(net.minecraft.core.component.DataComponents.MAP_ID)
-                || !CombatConfig.enabled(CombatConfig.ANIMATIONS)) return;
+                || !CombatConfig.enabled(CombatConfig.ANIMATIONS) || PunchyCompat.ownsFirstPerson()) {
+            return force && fightClub$plain(player, state, hand, swingProgress, equippedProgress, poseStack, collector, light);
+        }
         boolean mainHand = hand == InteractionHand.MAIN_HAND;
         HumanoidArm arm = mainHand ? player.getMainArm() : player.getMainArm().getOpposite();
         boolean right = arm == HumanoidArm.RIGHT;
@@ -92,8 +103,7 @@ public abstract class ItemInHandRendererMixin {
             fightClub$daggerHeading(poseStack, side, pos, rot, orient);
             fightClub$submitItem(state, mainHand, poseStack, collector, light);
             poseStack.popPose();
-            ci.cancel();
-            return;
+            return true;
         }
 
         CombatPose pose = CombatPose.NONE;
@@ -116,18 +126,21 @@ public abstract class ItemInHandRendererMixin {
         float spin = view != null && mainHand && kind == WeaponKind.LONGSWORD ? view.spin() : 0.0F;
 
         CombatPose swingStyle = CombatPose.NONE;
-        if (mainHand && !BetterCombatCompat.isLoaded()) {
+        boolean ownSwings = !BetterCombatCompat.isLoaded() && !PunchyCompat.ownsSwings();
+        if (mainHand && ownSwings) {
             if (kind == WeaponKind.DAGGER) swingStyle = CombatPose.JAB_DAGGER;
             else if (kind == WeaponKind.LONGSWORD) swingStyle = CombatPose.HEAVY_LONGSWORD;
             else if (kind == WeaponKind.MACE) swingStyle = CombatPose.HEAVY_MACE;
         }
-        boolean thrustStab = kind.thrusts() && mainHand && !BetterCombatCompat.isLoaded();
+        boolean thrustStab = kind.thrusts() && mainHand && ownSwings;
         boolean customSwing = (swingStyle != CombatPose.NONE || thrustStab) && swingProgress > 0.0F;
 
-        float hold = kind == WeaponKind.LONGSWORD && !usingThisHand && held <= 0.0F ? fightClub$holdWeight(swingProgress, spin) : 0.0F;
+        float hold = kind == WeaponKind.LONGSWORD && !usingThisHand && held <= 0.0F && !PunchyCompat.ownsSwings() && !CombatModels.keepsOwnHold(stack) ? fightClub$holdWeight(swingProgress, spin) : 0.0F;
 
-        if (held <= 0.0F && recoil <= 0.0F && bash <= 0.0F && dip <= 0.0F && spin <= 0.0F && !customSwing && hold <= 0.0F) return;
-        if (usingThisHand && pose == CombatPose.NONE && bash <= 0.0F) return;
+        if ((held <= 0.0F && recoil <= 0.0F && bash <= 0.0F && dip <= 0.0F && spin <= 0.0F && !customSwing && hold <= 0.0F)
+                || (usingThisHand && pose == CombatPose.NONE && bash <= 0.0F)) {
+            return force && fightClub$plain(player, state, hand, swingProgress, equippedProgress, poseStack, collector, light);
+        }
         boolean vanillaStab = (kind == WeaponKind.SPEAR || thrustStab) && held <= 0.0F;
 
         poseStack.pushPose();
@@ -209,7 +222,23 @@ public abstract class ItemInHandRendererMixin {
             fightClub$submitItem(state, mainHand, poseStack, collector, light);
         }
         poseStack.popPose();
-        ci.cancel();
+        return true;
+    }
+
+    @Unique
+    private boolean fightClub$plain(AbstractClientPlayer player, FirstPersonHandsAndItemsRenderState state, InteractionHand hand,
+                                    float swingProgress, float equippedProgress, PoseStack poseStack, SubmitNodeCollector collector, int light) {
+        boolean mainHand = hand == InteractionHand.MAIN_HAND;
+        HumanoidArm arm = mainHand ? player.getMainArm() : player.getMainArm().getOpposite();
+        float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+        poseStack.pushPose();
+        float root = Mth.sqrt(swingProgress);
+        poseStack.translate(side * -0.4F * Mth.sin(root * Mth.PI), 0.2F * Mth.sin(root * Mth.TWO_PI), -0.2F * Mth.sin(swingProgress * Mth.PI));
+        applyItemArmTransform(poseStack, arm, equippedProgress);
+        applyItemArmAttackTransform(poseStack, arm, swingProgress);
+        fightClub$submitItem(state, mainHand, poseStack, collector, light);
+        poseStack.popPose();
+        return true;
     }
 
     @Unique

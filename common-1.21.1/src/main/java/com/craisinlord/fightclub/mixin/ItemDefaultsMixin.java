@@ -54,7 +54,7 @@ public abstract class ItemDefaultsMixin {
     }
 
     private static boolean fightClub$isBlockingSword(Item item) {
-        return com.craisinlord.fightclub.CombatConfig.enabled(com.craisinlord.fightclub.CombatConfig.SWORD_BLOCKING)
+        return com.craisinlord.fightclub.compat.MallardGuardCompat.swordBlocking()
                 && item instanceof net.minecraft.world.item.SwordItem
                 && !(com.craisinlord.fightclub.combat.CombatWeapons.isCombatWeapon(item)
                      && !com.craisinlord.fightclub.combat.CombatWeapons.is(item, "sword"));

@@ -3,6 +3,7 @@ package com.craisinlord.fightclub.mixin;
 import com.craisinlord.fightclub.CombatConfig;
 import com.craisinlord.fightclub.combat.WeaponKind;
 import com.craisinlord.fightclub.compat.BetterCombatCompat;
+import com.craisinlord.fightclub.compat.PunchyCompat;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.player.FirstPersonHandsAndItems;
 import net.minecraft.client.player.LocalPlayer;
@@ -14,7 +15,7 @@ public abstract class FirstPersonHandsSwapMixin {
     @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/player/LocalPlayer;getItemSwapScale(F)F"))
     private float fightClub$steadyThrust(float scale, LocalPlayer player) {
-        if (BetterCombatCompat.isLoaded() || !CombatConfig.enabled(CombatConfig.ANIMATIONS)) return scale;
+        if (BetterCombatCompat.isLoaded() || PunchyCompat.isLoaded() || !CombatConfig.enabled(CombatConfig.ANIMATIONS)) return scale;
         return WeaponKind.of(player.getMainHandItem()).thrusts() ? 1.0F : scale;
     }
 }

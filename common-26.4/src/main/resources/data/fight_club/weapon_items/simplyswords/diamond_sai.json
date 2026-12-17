@@ -1,0 +1,14 @@
+{
+  "weapon": "dagger",
+  "material": "diamond",
+  "spec": {
+    "attack_damage": 4.0
+  },
+  "items": [
+    "simplyswords:diamond_sai"
+  ],
+  "replaces": [
+    "diamond"
+  ]
+}
+

@@ -1,0 +1,116 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
+}
+
+base {
+    archivesName = "${mod_id}-fabric-26.4"
+}
+
+tasks.withType(AbstractCopyTask).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+    withSourcesJar()
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs project(':common-26.4').sourceSets.main.java.srcDirs
+        }
+        resources {
+            srcDir project(':common-26.4').sourceSets.main.resources.srcDirs
+        }
+    }
+}
+
+dependencies {
+    compileOnly "mezz.jei:jei-26.4-common-api:${jei_version_26_4}"
+    minecraft "com.mojang:minecraft:${minecraft_version_26_4}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version_26_4}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version_26_4}"
+
+    compileOnly "com.google.code.findbugs:jsr305:3.0.2"
+    implementation "com.electronwill.night-config:toml:3.8.3"
+}
+
+loom {
+    runs {
+        configureEach {
+            vmArg '-XX:StackShadowPages=32'
+        }
+    }
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+        version        : project.version,
+        mod_id         : mod_id,
+        mod_name       : mod_name,
+        mod_description: mod_description,
+        mod_license    : mod_license
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching('fabric.mod.json') {
+        expand replaceProperties
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = rootProject.group
+            artifactId = project.base.archivesName.get()
+            version = project.version
+
+            artifact jar
+            artifact sourcesJar
+
+            pom {
+                name = "${mod_name} (Fabric 26.4)"
+                description = mod_description
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = 'LocalMaven'
+            url = findProperty('mavenRepoPath') ? uri(findProperty('mavenRepoPath')) : uri(new File(rootProject.layout.buildDirectory.get().asFile, 'maven-repo'))
+        }
+    }
+}
+
+sourceSets {
+    dev {
+        java {
+            srcDirs 'src/dev/java', project(':common-26.4').file('src/dev/java')
+        }
+        resources {
+            srcDirs 'src/dev/resources'
+        }
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    mods {
+        register('fight_club') {
+            sourceSet sourceSets.main
+        }
+        register('fight_club_dev') {
+            sourceSet sourceSets.dev
+        }
+    }
+    runs {
+        named('client') {
+            source sourceSets.dev
+            runDir 'run-dev'
+        }
+    }
+}
+
+

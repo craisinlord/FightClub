@@ -1,0 +1,104 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+group = rootProject.group
+version = rootProject.version
+
+base {
+    archivesName = "${mod_id}-neoforge-26.4"
+}
+
+sourceSets {
+    dev {
+        java {
+            srcDirs 'src/dev/java', project(':common-26.4').file('src/dev/java')
+        }
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+neoForge {
+    version = neoforge_version_26_4
+    mods {
+        create(mod_id) {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.dev
+        }
+    }
+    runs {
+        client {
+            client()
+            sourceSet = sourceSets.dev
+            gameDirectory = project.layout.projectDirectory.dir('run-dev')
+        }
+        server { server() }
+    }
+}
+
+neoForge.addModdingDependenciesTo(sourceSets.dev)
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+    withSourcesJar()
+}
+
+dependencies {
+    implementation "com.electronwill.night-config:toml:3.8.3"
+    compileOnly "mezz.jei:jei-26.4-common-api:${jei_version_26_4}"
+    if ((findProperty('dev_jei') ?: 'false').toString().toBoolean()) {
+        runtimeOnly "mezz.jei:jei-26.4-neoforge:${jei_version_26_4}"
+    }
+}
+
+tasks.withType(ProcessResources).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    var replaceProperties = [
+        version        : project.version,
+        mod_id         : mod_id,
+        mod_name       : mod_name,
+        mod_description: mod_description,
+        mod_authors    : mod_authors,
+        mod_license    : mod_license
+    ]
+    inputs.properties replaceProperties
+    filesMatching('META-INF/neoforge.mods.toml') { expand replaceProperties }
+}
+
+tasks.withType(Copy).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.withType(Jar).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs project(':common-26.4').sourceSets.main.java.srcDirs
+        }
+        resources {
+            srcDir project(':common-26.4').sourceSets.main.resources.srcDirs
+        }
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = rootProject.group
+            artifactId = project.base.archivesName.get()
+            version = project.version
+            artifact jar
+            artifact sourcesJar
+            pom {
+                name = "${mod_name} (NeoForge 26.4)"
+                description = mod_description
+            }
+        }
+    }
+}
+
+

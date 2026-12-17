@@ -32,7 +32,7 @@ public abstract class ItemStackWeaponItemsMixin {
             case "longsword" -> LongswordSpin.hasSpin(stack);
             case "sword" -> {
                 WeaponSpec spec = CombatVanillaRules.swordSpec(stack);
-                yield CombatConfig.enabled(CombatConfig.SWORD_BLOCKING) && spec != null && spec.blocking();
+                yield com.craisinlord.fightclub.compat.MallardGuardCompat.swordBlocking() && spec != null && spec.blocking();
             }
             default -> CombatWeaponItem.canThrow(external.material(), external.weapon());
         };

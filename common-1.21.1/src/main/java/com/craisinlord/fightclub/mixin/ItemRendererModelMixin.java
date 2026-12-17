@@ -1,6 +1,7 @@
 package com.craisinlord.fightclub.mixin;
 
 import com.craisinlord.fightclub.client.CombatModels;
+import com.craisinlord.fightclub.combat.CombatWeapons;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -24,7 +25,8 @@ public abstract class ItemRendererModelMixin {
         if (stack.isEmpty()) return model;
         if (CombatModels.usesIcon(context)) {
             BakedModel icon = CombatModels.icon(stack);
-            return icon != null ? icon : model;
+            if (icon != null) return icon;
+            if (context == ItemDisplayContext.GUI || !"longsword".equals(CombatWeapons.weapon(stack.getItem()))) return model;
         }
         BakedModel inHand = CombatModels.inHand(stack);
         return inHand != null ? inHand : model;

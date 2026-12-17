@@ -1,0 +1,11 @@
+{
+  "weapon": "dagger",
+  "material": "diamond",
+  "spec": {
+    "attack_damage": 5.5
+  },
+  "items": [
+    "spartanweaponry:diamond_dagger"
+  ]
+}
+

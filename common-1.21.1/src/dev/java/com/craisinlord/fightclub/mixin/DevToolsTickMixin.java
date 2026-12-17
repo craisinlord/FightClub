@@ -24,5 +24,7 @@ public abstract class DevToolsTickMixin {
         com.craisinlord.fightclub.client.DevEnchantTest.tick(client);
         com.craisinlord.fightclub.client.DevFixesTest.tick(client);
         com.craisinlord.fightclub.client.DevManualSetup.tick(client);
+        com.craisinlord.fightclub.client.DevPunchyTest.tick(client);
+        com.craisinlord.fightclub.client.DevHeldModelTest.tick(client);
     }
 }

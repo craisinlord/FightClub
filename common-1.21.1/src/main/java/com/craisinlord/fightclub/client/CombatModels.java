@@ -1,7 +1,9 @@
 package com.craisinlord.fightclub.client;
 
+import com.craisinlord.fightclub.CombatConfig;
 import com.craisinlord.fightclub.FightClub;
 import com.craisinlord.fightclub.combat.CombatWeapons;
+import com.craisinlord.fightclub.combat.ExternalWeapons;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -95,9 +97,15 @@ public final class CombatModels {
         return model(IN_HAND_IDS.computeIfAbsent(stack.getItem(), item -> modelPath(item, "_in_hand")));
     }
 
+    public static boolean keepsOwnHold(ItemStack stack) {
+        ExternalWeapons.Entry external = CombatWeapons.external(stack.getItem());
+        return external != null && (!external.matchHeldModel() || !CombatConfig.enabled(CombatConfig.MATCH_HELD_MODELS)) && inHand(stack) == null;
+    }
+
     public static BakedModel inHandReference(ItemStack stack, ItemDisplayContext context) {
         if (usesIcon(context) || stack.getItem() instanceof com.craisinlord.fightclub.combat.CombatWeaponItem
                 || CombatWeapons.backportSpearMaterial(stack.getItem()) != null || inHand(stack) != null) return null;
+        if (keepsOwnHold(stack)) return null;
         String weapon = CombatWeapons.weapon(stack.getItem());
         if ("dagger".equals(weapon)) return model(IRON_DAGGER);
         if ("spear".equals(weapon)) return model(IRON_SPEAR_IN_HAND);

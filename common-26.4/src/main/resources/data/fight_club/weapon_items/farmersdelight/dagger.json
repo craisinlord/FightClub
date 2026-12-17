@@ -1,0 +1,11 @@
+{
+  "weapon": "dagger",
+  "material": "iron",
+  "spec": {
+    "attack_damage": 3.5
+  },
+  "items": [
+    "#farmersdelight:tools/knives"
+  ]
+}
+
