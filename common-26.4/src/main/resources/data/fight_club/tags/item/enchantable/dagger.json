@@ -6,7 +6,38 @@
     "fight_club:iron_dagger",
     "fight_club:gold_dagger",
     "fight_club:diamond_dagger",
-    "fight_club:netherite_dagger"
+    "fight_club:netherite_dagger",
+    {
+      "id": "fight_club:bronze/tin/dagger",
+      "required": false
+    },
+    {
+      "id": "fight_club:mekanism/bronze/dagger",
+      "required": false
+    },
+    {
+      "id": "fight_club:theleadage/lead/dagger",
+      "required": false
+    },
+    {
+      "id": "fight_club:generic/silver/dagger",
+      "required": false
+    },
+    {
+      "id": "fight_club:progression_reborn/rose/dagger",
+      "required": false
+    },
+    {
+      "id": "fight_club:additionaladditions/rose_gold/dagger",
+      "required": false
+    },
+    {
+      "id": "fight_club:adabranium/vibranium/dagger",
+      "required": false
+    },
+    {
+      "id": "fight_club:adabranium/adamantium/dagger",
+      "required": false
+    }
   ]
 }
-

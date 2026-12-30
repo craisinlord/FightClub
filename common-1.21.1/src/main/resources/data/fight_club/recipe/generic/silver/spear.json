@@ -8,7 +8,8 @@
         "caverns_and_chasms",
         "galosphere",
         "oreganized",
-        "oreganized_argentum"
+        "oreganized_argentum",
+        "thesilverage"
       ]
     }
   ],
@@ -39,6 +40,10 @@
         {
           "type": "neoforge:mod_loaded",
           "modid": "oreganized_argentum"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "thesilverage"
         }
       ]
     }

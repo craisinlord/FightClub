@@ -1,7 +1,6 @@
 package com.craisinlord.fightclub.mixin;
 
 import com.craisinlord.fightclub.combat.ExternalWeapons;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -16,7 +15,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Mixin(RecipeManager.class)
 public abstract class RecipeManagerReplacedMixin {
@@ -26,7 +24,7 @@ public abstract class RecipeManagerReplacedMixin {
         if (!com.craisinlord.fightclub.CombatConfig.enabled(com.craisinlord.fightclub.CombatConfig.HIDE_REPLACED)) return recipes;
         Set<Item> replaced = ExternalWeapons.replacedIn(ExternalWeapons.readRaw(manager));
         if (replaced.isEmpty()) return recipes;
-        Set<Identifier> ids = replaced.stream().map(BuiltInRegistries.ITEM::getKey).collect(Collectors.toSet());
+        Set<Identifier> ids = ExternalWeapons.recipeIds(replaced);
         List<RecipeHolder<?>> kept = new ArrayList<>();
         int dropped = 0;
         for (RecipeHolder<?> holder : recipes.values()) {

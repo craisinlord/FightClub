@@ -76,7 +76,10 @@ public final class CompatAbilities {
 
     private static Map<String, CompatMaterial> byName() {
         Map<String, CompatMaterial> map = new java.util.HashMap<>();
-        for (CompatMaterial material : CompatMaterial.values()) map.putIfAbsent(material.material, material);
+        for (CompatMaterial material : CompatMaterial.values()) {
+            map.putIfAbsent(material.material, material);
+            map.putIfAbsent(material.specMaterial(), material);
+        }
         return Map.copyOf(map);
     }
 
@@ -184,7 +187,7 @@ public final class CompatAbilities {
         Item.Properties properties = new Item.Properties();
         switch (material) {
             case FIERY -> properties.fireResistant().rarity(Rarity.UNCOMMON);
-            case REFINED_OBSIDIAN, INVAR -> properties.fireResistant();
+            case REFINED_OBSIDIAN, INVAR, ROSE -> properties.fireResistant();
             case WARDEN -> properties.rarity(Rarity.RARE).fireResistant();
             case UTHERIUM -> properties.rarity(extendedRarity("UNDERGARDEN_UTHERIUM"));
             case FORGOTTEN -> properties.rarity(extendedRarity("UNDERGARDEN_FORGOTTEN"));
@@ -214,6 +217,7 @@ public final class CompatAbilities {
         if (CombatPlatform.isModLoaded("aether")) Aether.register();
         if (CombatPlatform.isModLoaded("twilightforest")) TwilightForest.register();
         if (CombatPlatform.isModLoaded("undergarden")) Undergarden.register();
+        if (CombatPlatform.isModLoaded("subterrous")) Subterrous.register();
         resolved = true;
     }
 
@@ -269,6 +273,15 @@ public final class CompatAbilities {
             return new Ability() {
                 @Override
                 public void hit(ItemStack stack, LivingEntity target, LivingEntity attacker, Hit hit) throws ReflectiveOperationException {
+                    float silverAge = materialOf(stack) == CompatMaterial.SILVER ? SilverAgeCompat.stackBonus(stack, target) : 0.0f;
+                    if (silverAge > 0.0f) {
+                        if (attacker instanceof Player player && !fullStrength(player, hit)) return;
+                        for (Bonus bonus : bonuses) {
+                            float extra = bonus.amount() - silverAge;
+                            if (extra > 0.0f && target.getType().is(bonus.targetType())) target.hurt(bonusSource(attacker), extra);
+                        }
+                        return;
+                    }
                     float attackAnim = attacker.attackAnim;
                     attacker.attackAnim = 0.0f;
                     try {
@@ -508,6 +521,31 @@ public final class CompatAbilities {
                     if (!direct || target.getType().is(BOSSES)) return amount;
                     if (!BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).getNamespace().equals("undergarden")) return amount;
                     return amount * BONUS_MULTIPLIER;
+                }
+            });
+        }
+    }
+
+    private static final class Subterrous {
+        private static final ResourceLocation HEALTH_NEGATION = ResourceLocation.fromNamespaceAndPath("subterrous", "generic.health_negation");
+        private static final ResourceLocation HEALTH_NEGATION_ID = ResourceLocation.fromNamespaceAndPath("subterrous", "generic_health_negation");
+        private static final ResourceLocation KNOCKBACK_ID = ResourceLocation.fromNamespaceAndPath(FightClub.MOD_ID, "wolfram_weapon_knockback");
+        private static final double HEALTH_NEGATION_AMOUNT = 0.04, KNOCKBACK_AMOUNT = 0.5;
+
+        static void register() {
+            add(CompatMaterial.WOLFRAM, new Ability() {
+                @Override
+                public void hit(ItemStack stack, LivingEntity target, LivingEntity attacker, Hit hit) {}
+
+                @Override
+                public void tooltip(List<Component> lines) {}
+
+                @Override
+                public void mainHandModifiers(ItemStack stack, BiConsumer<Holder<Attribute>, AttributeModifier> action) {
+                    BuiltInRegistries.ATTRIBUTE.getHolder(HEALTH_NEGATION).ifPresent(attribute -> action.accept(attribute,
+                            new AttributeModifier(HEALTH_NEGATION_ID, HEALTH_NEGATION_AMOUNT, AttributeModifier.Operation.ADD_VALUE)));
+                    action.accept(Attributes.ATTACK_KNOCKBACK,
+                            new AttributeModifier(KNOCKBACK_ID, KNOCKBACK_AMOUNT, AttributeModifier.Operation.ADD_VALUE));
                 }
             });
         }

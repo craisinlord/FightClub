@@ -4,7 +4,6 @@ import com.craisinlord.fightclub.combat.ExternalWeapons;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMultimap;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
@@ -18,7 +17,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Mixin(RecipeMap.class)
 public abstract class RecipeMapReplacedMixin {
@@ -28,7 +26,7 @@ public abstract class RecipeMapReplacedMixin {
                 || ExternalWeapons.reloadingManager == null) return;
         Set<Item> replaced = ExternalWeapons.replacedIn(ExternalWeapons.readRaw(ExternalWeapons.reloadingManager));
         if (replaced.isEmpty()) return;
-        Set<Identifier> ids = replaced.stream().map(BuiltInRegistries.ITEM::getKey).collect(Collectors.toSet());
+        Set<Identifier> ids = ExternalWeapons.recipeIds(replaced);
         ImmutableMultimap.Builder<RecipeType<?>, RecipeHolder<?>> byType = ImmutableMultimap.builder();
         ImmutableMap.Builder<ResourceKey<Recipe<?>>, RecipeHolder<?>> byKey = ImmutableMap.builder();
         int dropped = 0;

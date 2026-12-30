@@ -1,0 +1,7 @@
+{
+  "values": [
+    {"id": "fight_club:subterrous/wolfram/longsword", "required": false},
+    {"id": "fight_club:subterrous/wolfram/spear", "required": false},
+    {"id": "fight_club:subterrous/wolfram/dagger", "required": false}
+  ]
+}

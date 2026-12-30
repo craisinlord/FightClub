@@ -1,6 +1,7 @@
 package com.craisinlord.fightclub.combat;
 
 import com.craisinlord.fightclub.CombatConfig;
+import com.craisinlord.fightclub.compat.BetterCombatCompat;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -47,14 +48,14 @@ public final class CombatAttacks {
     }
 
     public static void pierce(Player player, LivingEntity primary, WeaponSpec spec) {
-        if (spec.penetrationCount() <= 0 || !CombatConfig.enabled(CombatConfig.PENETRATION)) return;
+        if (spec.penetrationCount() <= 0 || !CombatConfig.enabled(CombatConfig.PENETRATION) || BetterCombatCompat.swinging(player)) return;
         float strength = capturedStrength(player);
         float damage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE) * (0.2F + strength * strength * 0.8F);
         if (damage <= 0.0F) return;
         DamageSource source = player.damageSources().playerAttack(player);
         for (LivingEntity pierced : ThrustTargeting.find(player, primary, spec)) {
             if (player.isAlliedTo(pierced)) continue;
-            if (pierced.hurt(source, damage) && player.level() instanceof ServerLevel serverLevel) {
+            if (pierced.hurt(source, damage + com.craisinlord.fightclub.compat.SilverAgeCompat.swingBonus(pierced, source)) && player.level() instanceof ServerLevel serverLevel) {
                 EnchantmentHelper.doPostAttackEffects(serverLevel, pierced, source);
                 com.craisinlord.fightclub.compat.CompatAbilities.onHit(player.getMainHandItem(), pierced, player,
                         com.craisinlord.fightclub.compat.CompatAbilities.Hit.PIERCE);
@@ -66,7 +67,8 @@ public final class CombatAttacks {
     }
 
     public static void sweep(Player player, LivingEntity primary, WeaponSpec spec) {
-        if (spec.sweepRadius() <= 0.0F || !CombatConfig.enabled(CombatConfig.DATA_SWEEPS) || !(player.level() instanceof ServerLevel level)) return;
+        if (spec.sweepRadius() <= 0.0F || !CombatConfig.enabled(CombatConfig.DATA_SWEEPS) || !(player.level() instanceof ServerLevel level)
+                || BetterCombatCompat.swinging(player)) return;
         float strength = capturedStrength(player);
         if (strength < 0.9F || !player.onGround() || player.isSprinting()) return;
         double radius = spec.sweepRadius();
@@ -81,7 +83,7 @@ public final class CombatAttacks {
             if (player.distanceToSqr(target) > maxDistance * maxDistance) continue;
             if (!CombatVanillaRules.frontal(player, target, spec.sweepAngleDegrees())) continue;
             target.knockback(0.4, net.minecraft.util.Mth.sin(yaw), -net.minecraft.util.Mth.cos(yaw));
-            if (target.hurt(source, damage)) EnchantmentHelper.doPostAttackEffects(level, target, source);
+            if (target.hurt(source, damage + com.craisinlord.fightclub.compat.SilverAgeCompat.swingBonus(target, source) * strength)) EnchantmentHelper.doPostAttackEffects(level, target, source);
         }
         level.playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP,
                 player.getSoundSource(), 1.0F, 1.0F);

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -43,6 +44,15 @@ public abstract class ItemRendererModelMixin {
                 poseStack.mulPose(own.invert().mul(fightClub$transform(reference, context, leftHand)));
                 float referenceRoll = CombatModels.inHandReferenceRoll(stack);
                 if (referenceRoll != 0.0F) poseStack.mulPose(Axis.ZP.rotationDegrees(referenceRoll));
+            }
+        }
+        ItemTransform punchyHold = CombatModels.punchyHold(stack, context);
+        if (punchyHold != null) {
+            Matrix4f own = fightClub$transform(reference != null ? reference : model, context, leftHand);
+            if (Math.abs(own.determinant()) > 1.0E-6F) {
+                PoseStack hold = new PoseStack();
+                punchyHold.apply(leftHand, hold);
+                poseStack.mulPose(own.invert().mul(hold.last().pose()));
             }
         }
         float roll = CombatModels.modelRoll();

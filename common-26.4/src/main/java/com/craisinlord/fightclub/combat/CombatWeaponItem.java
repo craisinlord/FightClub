@@ -25,16 +25,19 @@ public final class CombatWeaponItem extends Item {
     private final String weapon;
 
     public CombatWeaponItem(String material, String weapon, ToolMaterial tier, ResourceKey<Item> id) {
-        super(properties(material, weapon, tier, id));
+        this(material, weapon, tier, id, new Item.Properties());
+    }
+
+    public CombatWeaponItem(String material, String weapon, ToolMaterial tier, ResourceKey<Item> id, Item.Properties base) {
+        super(properties(material, weapon, tier, base.setId(id)));
         this.material = material;
         this.weapon = weapon;
     }
 
-    private static Item.Properties properties(String material, String weapon, ToolMaterial tier, ResourceKey<Item> id) {
+    private static Item.Properties properties(String material, String weapon, ToolMaterial tier, Item.Properties properties) {
         WeaponSpec spec = WeaponSpecs.getOrLoadBuiltin(material, weapon);
         float damage = spec == null ? 0.0f : spec.attackDamage() - 1.0f - tier.attackDamageBonus();
         float speed = spec == null ? 0.0f : spec.attackSpeed() - 4.0f;
-        Item.Properties properties = new Item.Properties().setId(id);
         if (weapon.equals("spear")) {
             float[] values = spearValues(material);
             return tier.applySwordProperties(properties.spear(tier, values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7], values[8]), damage, speed).stacksTo(1);
@@ -111,7 +114,7 @@ public final class CombatWeaponItem extends Item {
 
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity user) {
-        return weapon.equals("dagger") || weapon.equals("spear") || weapon.equals("longsword") ? USE_DURATION : super.getUseDuration(stack, user);
+        return weapon.equals("dagger") || weapon.equals("spear") || LongswordSpin.hasSpin(stack) ? USE_DURATION : super.getUseDuration(stack, user);
     }
 
     @Override

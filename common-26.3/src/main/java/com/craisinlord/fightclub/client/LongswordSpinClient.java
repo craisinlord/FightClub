@@ -26,7 +26,7 @@ public final class LongswordSpinClient {
 
     public static boolean isCharging(Player player) {
         return player.isUsingItem() && player.getUsedItemHand() == InteractionHand.MAIN_HAND
-                && LongswordSpin.isLongsword(player.getUseItem());
+                && LongswordSpin.hasSpin(player.getUseItem());
     }
 
     public static float progress(Minecraft client, float partialTick) {

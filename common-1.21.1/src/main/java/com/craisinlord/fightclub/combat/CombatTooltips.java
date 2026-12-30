@@ -57,7 +57,7 @@ public final class CombatTooltips {
         String kind = kindOf(stack);
         if (kind == null) return;
         tooltip.accept(Component.translatable("tooltip.fight_club." + descriptionKey(kind)).withStyle(ChatFormatting.GRAY));
-        Component controls = controls(kind);
+        Component controls = controls(stack, kind);
         if (controls != null) tooltip.accept(controls);
         com.craisinlord.fightclub.compat.CompatAbilities.appendTooltip(stack, tooltip);
         WeaponSpec spec = specFor(stack, kind);
@@ -83,15 +83,16 @@ public final class CombatTooltips {
         };
     }
 
-    private static Component controls(String kind) {
+    private static Component controls(ItemStack stack, String kind) {
         java.util.List<String> parts = new java.util.ArrayList<>();
         boolean charge = on(com.craisinlord.fightclub.CombatConfig.CHARGED_ATTACKS);
+        boolean ownUse = CombatWeapons.keepsOwnUse(stack);
         boolean toss = com.craisinlord.fightclub.CombatConfig.throwing(kind);
         switch (kind) {
             case "sword" -> { if (com.craisinlord.fightclub.compat.MallardGuardCompat.swordBlocking()) parts.add("block"); if (on(com.craisinlord.fightclub.CombatConfig.DUAL_WIELDING)) parts.add("dual"); }
-            case "longsword" -> { if (on(com.craisinlord.fightclub.CombatConfig.LONGSWORD_SPIN)) parts.add("spin"); if (on(com.craisinlord.fightclub.CombatConfig.LONGSWORD_OFFHAND)) parts.add("offhand"); }
-            case "spear" -> { if (charge) parts.add(toss ? "charge" : "charge_use"); if (toss) parts.add("throw"); }
-            case "dagger" -> { if (charge) parts.add(toss ? "stab" : "stab_use"); if (toss) parts.add("throw"); }
+            case "longsword" -> { if (com.craisinlord.fightclub.compat.MallardGuardCompat.longswordSpin() && !ownUse) parts.add("spin"); if (on(com.craisinlord.fightclub.CombatConfig.LONGSWORD_OFFHAND)) parts.add("offhand"); }
+            case "spear" -> { if (charge) parts.add(toss ? "charge" : "charge_use"); if (toss && !ownUse) parts.add("throw"); }
+            case "dagger" -> { if (charge) parts.add(toss ? "stab" : "stab_use"); if (toss && !ownUse) parts.add("throw"); }
             case "trident" -> { if (charge) parts.add("charge"); parts.add("throw"); }
             case "mace" -> { if (charge && on(com.craisinlord.fightclub.CombatConfig.MACE_CHARGE)) parts.add("smash"); if (on(com.craisinlord.fightclub.CombatConfig.MACE_HIT_STREAK)) parts.add("streak"); }
             case "shield" -> { if (on(com.craisinlord.fightclub.CombatConfig.SHIELD_BASH)) parts.add("bash"); }
@@ -121,7 +122,8 @@ public final class CombatTooltips {
                     Math.round((1.0F - (spec.blocking() && com.craisinlord.fightclub.compat.MallardGuardCompat.swordBlocking() ? spec.dualBlockingDamageMultiplier() : 1.0F)) * 100.0F)));
         }
         if (spec.chargeTicks() > 0 && spec.chargeDamage() > 0.0F && on(com.craisinlord.fightclub.CombatConfig.CHARGED_ATTACKS)
-                && (!"mace".equals(kind) || on(com.craisinlord.fightclub.CombatConfig.MACE_CHARGE))) {
+                && (!"mace".equals(kind) || on(com.craisinlord.fightclub.CombatConfig.MACE_CHARGE))
+                && (!"longsword".equals(kind) || com.craisinlord.fightclub.compat.MallardGuardCompat.longswordSpin() && !CombatWeapons.keepsOwnUse(stack))) {
             lines.add(stat("charge", number(CombatWeapons.chargeDamage(stack, spec)), seconds(spec.chargeTicks())));
         }
         if (spec.recoveryTicks() > 0) {

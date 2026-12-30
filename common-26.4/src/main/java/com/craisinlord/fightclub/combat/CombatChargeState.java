@@ -239,7 +239,12 @@ public final class CombatChargeState {
     }
 
     public static boolean usesItemForCharge(Item item) {
-        return isSpear(item);
+        return isSpear(item) || kineticCharge(item);
+    }
+
+    public static boolean kineticCharge(Item item) {
+        ExternalWeapons.Entry external = CombatWeapons.external(item);
+        return external != null && external.kineticCharge() && external.weapon().equals("spear");
     }
 
     public static boolean isSpearWeapon(Item item) {

@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public final class ExternalWeapons {
     private static final Logger LOGGER = org.slf4j.LoggerFactory.getLogger("fight_club/weapon_items");
     public static final String DIRECTORY = "weapon_items";
-    private static final Set<String> WEAPONS = Set.of("dagger", "longsword", "spear", "sword", "shield");
+    private static final Set<String> WEAPONS = Set.of("dagger", "longsword", "spear", "sword", "shield", "mace");
     private static final List<String> TIER_MATERIALS = List.of("wood", "stone", "copper", "iron", "gold", "diamond", "netherite");
 
     public record Entry(String weapon, String material, boolean rightClick, boolean specStats, boolean matchHeldModel) {}
@@ -116,7 +116,10 @@ public final class ExternalWeapons {
         for (Map.Entry<ResourceLocation, Resource> file
                 : manager.listResources(DIRECTORY, path -> path.getPath().endsWith(".json")).entrySet()) {
             try (Reader reader = file.getValue().openAsReader()) {
-                raw.put(file.getKey().toString(), JsonParser.parseReader(reader).toString());
+                JsonElement json = JsonParser.parseReader(reader);
+                if (json.isJsonObject() && json.getAsJsonObject().has("requires_mod")
+                        && !CombatPlatform.isModLoaded(json.getAsJsonObject().get("requires_mod").getAsString())) continue;
+                raw.put(file.getKey().toString(), json.toString());
             } catch (Exception exception) {
                 LOGGER.error("Ignoring unreadable weapon item file {}: {}", file.getKey(), exception.getMessage());
             }
@@ -140,7 +143,7 @@ public final class ExternalWeapons {
                 String weapon = json.get("weapon").getAsString();
                 if (!WEAPONS.contains(weapon)) throw new IllegalStateException("unknown weapon \"" + weapon + "\"");
                 String material = json.has("material") ? json.get("material").getAsString()
-                        : weapon.equals("shield") ? "base" : "iron";
+                        : weapon.equals("shield") || weapon.equals("mace") ? "base" : "iron";
                 if (json.has("spec")) {
                     WeaponSpec base = WeaponSpecs.getOrLoadBuiltin(material, weapon);
                     if (base == null) throw new IllegalStateException("\"spec\" needs a base spec " + material + "/" + weapon);

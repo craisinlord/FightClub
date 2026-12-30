@@ -1,0 +1,24 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:any_mods_loaded",
+      "values": [
+        "progression_reborn"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "progression_reborn"
+    }
+  ],
+  "type": "minecraft:smithing_transform",
+  "template": "progression_reborn:rose_upgrade_smithing_template",
+  "base": "#fight_club:daggers/gold",
+  "addition": "progression_reborn:rose_ingot",
+  "result": {
+    "id": "fight_club:progression_reborn/rose/dagger",
+    "count": 1
+  }
+}

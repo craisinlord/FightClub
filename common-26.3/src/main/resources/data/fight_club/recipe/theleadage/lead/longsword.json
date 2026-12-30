@@ -1,0 +1,31 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:any_mods_loaded",
+      "values": [
+        "theleadage"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "theleadage"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " M ",
+    " M ",
+    "MSM"
+  ],
+  "key": {
+    "M": "#c:ingots/lead",
+    "S": "#c:rods/wooden"
+  },
+  "result": {
+    "id": "fight_club:theleadage/lead/longsword",
+    "count": 1
+  }
+}

@@ -147,7 +147,8 @@ public abstract class CombatProjectile extends ThrowableProjectile implements It
                     boolean hurt = com.craisinlord.fightclub.compat.CompatAbilities.hurtThrown(thrower, getItem(),
                             () -> living.hurt(damageSources().thrown(this, getOwner()),
                                     com.craisinlord.fightclub.compat.CompatAbilities.thrownDamage(getItem(), projectileDamage())
-                                            * CombatEnchantments.backstab(getItem(), living, position().subtract(getDeltaMovement().scale(4.0D)))));
+                                            * CombatEnchantments.backstab(getItem(), living, position().subtract(getDeltaMovement().scale(4.0D)))
+                                            + com.craisinlord.fightclub.compat.SilverAgeCompat.stackBonus(getItem(), living)));
                     if (hurt && thrower != null && thrower != living) {
                         com.craisinlord.fightclub.compat.CompatAbilities.onHit(getItem(), living, thrower,
                                 com.craisinlord.fightclub.compat.CompatAbilities.Hit.THROWN);

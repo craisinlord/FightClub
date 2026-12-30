@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:any_mods_loaded",
+      "values": [
+        "progression_reborn"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "progression_reborn"
+    }
+  ],
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "progression_reborn:rose_upgrade_smithing_template"
+  },
+  "base": {
+    "item": "fight_club:gold_spear"
+  },
+  "addition": {
+    "item": "progression_reborn:rose_ingot"
+  },
+  "result": {
+    "id": "fight_club:progression_reborn/rose/spear",
+    "count": 1
+  }
+}

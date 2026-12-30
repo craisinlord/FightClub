@@ -88,7 +88,9 @@ public abstract class ItemStackWeaponItemsMixin {
 
     @Inject(method = "onUseTick", at = @At("HEAD"), cancellable = true)
     private void fightClub$mappedUseTick(Level level, LivingEntity user, int remaining, CallbackInfo ci) {
-        if (user instanceof Player && fightClub$ownsUse((ItemStack) (Object) this)) ci.cancel();
+        ItemStack stack = (ItemStack) (Object) this;
+        if (user instanceof Player && fightClub$ownsUse(stack)
+                && !com.craisinlord.fightclub.combat.CombatChargeState.kineticCharge(stack.getItem())) ci.cancel();
     }
 
     @Inject(method = "hurtEnemy", at = @At("HEAD"), cancellable = true)

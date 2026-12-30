@@ -6,7 +6,38 @@
     "fight_club:iron_longsword",
     "fight_club:gold_longsword",
     "fight_club:diamond_longsword",
-    "fight_club:netherite_longsword"
+    "fight_club:netherite_longsword",
+    {
+      "id": "fight_club:bronze/tin/longsword",
+      "required": false
+    },
+    {
+      "id": "fight_club:mekanism/bronze/longsword",
+      "required": false
+    },
+    {
+      "id": "fight_club:theleadage/lead/longsword",
+      "required": false
+    },
+    {
+      "id": "fight_club:generic/silver/longsword",
+      "required": false
+    },
+    {
+      "id": "fight_club:progression_reborn/rose/longsword",
+      "required": false
+    },
+    {
+      "id": "fight_club:additionaladditions/rose_gold/longsword",
+      "required": false
+    },
+    {
+      "id": "fight_club:adabranium/vibranium/longsword",
+      "required": false
+    },
+    {
+      "id": "fight_club:adabranium/adamantium/longsword",
+      "required": false
+    }
   ]
 }
-

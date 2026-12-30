@@ -112,6 +112,7 @@ public final class DevPunchyTest {
         t = mallard(mc, server, t, "mallard_tap_sword", "minecraft:iron_sword", 1, false);
         t = mallard(mc, server, t, "mallard_hold_sword", "minecraft:iron_sword", 2, false);
         t = mallard(mc, server, t, "mallard_tap_longsword", "fight_club:iron_longsword", 1, false);
+        t = mallard(mc, server, t, "mallard_hold_longsword", "fight_club:iron_longsword", 2, false);
         t = mallard(mc, server, t, "mallard_tap_dagger", "fight_club:iron_dagger", 1, false);
         t = mallard(mc, server, t, "mallard_tap_shield", "minecraft:shield", 1, false);
         t = mallard(mc, server, t, "mallard_real_sword", "minecraft:iron_sword", 2, true);

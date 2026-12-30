@@ -1,0 +1,9 @@
+{
+  "values": [
+    "fight_club:netherite_dagger",
+    {
+      "id": "farmersdelight:netherite_knife",
+      "required": false
+    }
+  ]
+}

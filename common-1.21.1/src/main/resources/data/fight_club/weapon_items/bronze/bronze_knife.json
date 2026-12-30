@@ -1,0 +1,14 @@
+{
+  "requires_mod": "farmersdelight",
+  "weapon": "dagger",
+  "material": "bronze_bronze",
+  "spec": {
+    "attack_damage": 4.0
+  },
+  "items": [
+    "bronze:bronze_knife"
+  ],
+  "replaces": [
+    "mekanism/bronze"
+  ]
+}

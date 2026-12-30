@@ -8,6 +8,7 @@ public final class FightClubDevFabric implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(DevFixesTest::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(com.craisinlord.fightclub.client.DevPunchyTest::tick);
         ClientTickEvents.END_CLIENT_TICK.register(com.craisinlord.fightclub.client.DevShots::tick);
     }
 }

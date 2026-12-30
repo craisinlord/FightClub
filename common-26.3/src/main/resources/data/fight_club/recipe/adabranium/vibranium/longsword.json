@@ -1,0 +1,24 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:any_mods_loaded",
+      "values": [
+        "adabranium"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "adabranium"
+    }
+  ],
+  "type": "minecraft:smithing_transform",
+  "template": "adabranium:vibranium_upgrade_smithing_template",
+  "base": "fight_club:netherite_longsword",
+  "addition": "adabranium:vibranium_ingot",
+  "result": {
+    "id": "fight_club:adabranium/vibranium/longsword",
+    "count": 1
+  }
+}

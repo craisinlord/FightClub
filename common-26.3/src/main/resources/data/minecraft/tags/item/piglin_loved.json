@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "fight_club:progression_reborn/rose/longsword",
+      "required": false
+    },
+    {
+      "id": "fight_club:progression_reborn/rose/dagger",
+      "required": false
+    }
+  ]
+}

@@ -18,4 +18,9 @@ public final class MallardGuardCompat {
         return CombatConfig.enabled(CombatConfig.SWORD_BLOCKING)
                 && (!isLoaded() || CombatConfig.enabled(CombatConfig.MALLARD_GUARD_SWORD_BLOCKING));
     }
+
+    public static boolean longswordSpin() {
+        return CombatConfig.enabled(CombatConfig.LONGSWORD_SPIN)
+                && (!isLoaded() || CombatConfig.enabled(CombatConfig.MALLARD_GUARD_LONGSWORD_SPIN));
+    }
 }

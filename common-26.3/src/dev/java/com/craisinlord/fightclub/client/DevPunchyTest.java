@@ -89,6 +89,10 @@ public final class DevPunchyTest {
         t = scenario(mc, server, t, "spear_use", "minecraft:iron_spear", 1, true, 30);
         t = scenario(mc, server, t, "spear_charge", "minecraft:iron_spear", 1, false, 30);
         t = scenario(mc, server, t, "longsword_spin", "fight_club:iron_longsword", 1, true, 30);
+        t = scenario(mc, server, t, "longsword_attackhold", "fight_club:iron_longsword", 1, false, 30);
+        t = swing(mc, server, t, "swing_longsword", "fight_club:iron_longsword");
+        t = swing(mc, server, t, "swing_sword", "minecraft:iron_sword");
+        t = thirdPerson(mc, server, t, "third_longsword", "fight_club:iron_longsword");
         t = scenario(mc, server, t, "sword_use", "minecraft:iron_sword", 1, true, 20);
         t = scenario(mc, server, t, "mace_charge", "minecraft:mace", 1, false, 30);
         STEPS.put(t + 20, () -> {
@@ -99,10 +103,7 @@ public final class DevPunchyTest {
 
     private static int scenario(Minecraft mc, MinecraftServer server, int t, String name, String item, int count, boolean use, int hold) {
         if (!only.isEmpty() && !name.contains(only)) return t;
-        STEPS.put(t, () -> {
-            run(server, "clear @a");
-            run(server, "item replace entity @a weapon.mainhand with " + item + " " + count);
-        });
+        STEPS.put(t, () -> hold(server, item, count));
         STEPS.put(t + 25, () -> look(mc));
         STEPS.put(t + 28, () -> shot(mc, name + "_0idle"));
         KeyMapping key = use ? mc.options.keyUse : mc.options.keyAttack;
@@ -119,6 +120,34 @@ public final class DevPunchyTest {
         STEPS.put(t + 38 + hold, () -> shot(mc, name + "_6release8"));
         STEPS.put(t + 55 + hold, () -> shot(mc, name + "_7after"));
         return t + 70 + hold;
+    }
+
+    private static int swing(Minecraft mc, MinecraftServer server, int t, String name, String item) {
+        if (!only.isEmpty() && !name.contains(only)) return t;
+        STEPS.put(t, () -> hold(server, item, 1));
+        STEPS.put(t + 25, () -> look(mc));
+        STEPS.put(t + 28, () -> shot(mc, name + "_0idle"));
+        STEPS.put(t + 30, () -> KeyMapping.click(mc.options.keyAttack.getDefaultKey()));
+        STEPS.put(t + 32, () -> shot(mc, name + "_1"));
+        STEPS.put(t + 34, () -> shot(mc, name + "_2"));
+        return t + 60;
+    }
+
+    private static int thirdPerson(Minecraft mc, MinecraftServer server, int t, String name, String item) {
+        if (!only.isEmpty() && !name.contains(only)) return t;
+        STEPS.put(t, () -> {
+            hold(server, item, 1);
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        });
+        STEPS.put(t + 25, () -> look(mc));
+        STEPS.put(t + 28, () -> shot(mc, name));
+        STEPS.put(t + 30, () -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        return t + 40;
+    }
+
+    private static void hold(MinecraftServer server, String item, int count) {
+        run(server, "clear @a");
+        run(server, "item replace entity @a weapon.mainhand with " + item + " " + count);
     }
 
     private static void look(Minecraft mc) {

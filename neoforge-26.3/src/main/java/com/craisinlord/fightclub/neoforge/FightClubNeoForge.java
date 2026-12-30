@@ -1,7 +1,9 @@
 package com.craisinlord.fightclub.neoforge;
 
 import com.craisinlord.fightclub.FightClub;
+import com.craisinlord.fightclub.combat.CombatPlatform;
 import com.craisinlord.fightclub.combat.CombatWeaponItem;
+import com.craisinlord.fightclub.compat.CompatMaterial;
 import com.craisinlord.fightclub.combat.DaggerProjectile;
 import com.craisinlord.fightclub.combat.SpearProjectile;
 import com.craisinlord.fightclub.combat.CombatActionPayload;
@@ -44,6 +46,16 @@ public final class FightClubNeoForge {
             Identifier id = Identifier.fromNamespaceAndPath(FightClub.MOD_ID, material + "_" + weapon);
             ITEMS.register(material + "_" + weapon, () -> new CombatWeaponItem(material, weapon, tier(material), ResourceKey.create(Registries.ITEM, id)));
         }
+        java.util.List<net.neoforged.neoforge.registries.DeferredHolder<Item, CombatWeaponItem>> compatItems = new java.util.ArrayList<>();
+        for (CompatMaterial compat : CompatMaterial.values()) {
+            if (!compat.isActive(CombatPlatform::isModLoaded)) continue;
+            for (String weapon : CompatMaterial.WEAPONS) {
+                Identifier id = Identifier.fromNamespaceAndPath(FightClub.MOD_ID, compat.itemPath(weapon));
+                compatItems.add(ITEMS.register(compat.itemPath(weapon), () -> new CombatWeaponItem(compat.material, weapon,
+                        compat.tier(), ResourceKey.create(Registries.ITEM, id), compat.properties())));
+            }
+            FightClub.LOGGER.info("Fight Club: enabled {} weapons", compat.material);
+        }
         ITEMS.register(modBus);
         ENTITY_TYPES.register(modBus);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) -> {
@@ -62,6 +74,8 @@ public final class FightClubNeoForge {
                         .filter(entry -> entry.getId().getPath().equals(material + "_" + weapon))
                         .findFirst().filter(entry -> !com.craisinlord.fightclub.combat.ExternalWeapons.isReplaced(entry.get())).ifPresent(entry -> event.accept(entry.get()));
             }
+            compatItems.stream().map(net.neoforged.neoforge.registries.DeferredHolder::get)
+                    .filter(item -> !com.craisinlord.fightclub.combat.ExternalWeapons.isReplaced(item)).forEach(event::accept);
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.AddServerReloadListenersEvent event) ->
                 event.addListener(net.minecraft.resources.Identifier.fromNamespaceAndPath(FightClub.MOD_ID, "weapon_specs"),

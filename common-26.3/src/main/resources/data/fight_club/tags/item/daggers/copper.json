@@ -1,0 +1,9 @@
+{
+  "values": [
+    "fight_club:copper_dagger",
+    {
+      "id": "farmersdelight:copper_knife",
+      "required": false
+    }
+  ]
+}

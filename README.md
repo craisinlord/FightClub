@@ -4,7 +4,7 @@ Fight Club is a combat overhaul for Minecraft 1.21.1 on Fabric and NeoForge. It 
 
 This README is for players, modpack developers and mod developers. Pack developers mostly need [Configuration](#configuration), [Weapon specs](#weapon-specs) and, if the pack has other weapon mods, [Weapon mods](#weapon-mods). Mod developers adding weapons should read [Java API](#java-api).
 
-**Version parity.** The development workspace also contains forward-port targets for Minecraft 26.1, 26.3 and 26.4 on Fabric and NeoForge. Those ports are still in progress and not ready for release. They use vanilla's spears instead of Fight Club's, and don't have the [built-in mod compatibility](#built-in-mod-compatibility) materials or the [Java API](#java-api) yet. [Weapon mods](#weapon-mods) support is in them; see [On 26.x](#on-26x). Everything else below describes the 1.21.1 builds.
+**Version parity.** The development workspace also contains forward-port targets for Minecraft 26.1, 26.3 and 26.4 on Fabric and NeoForge. Those ports are still in progress and not ready for release. They use vanilla's spears instead of Fight Club's, and don't have the [Java API](#java-api) or most of the [built-in mod compatibility](#built-in-mod-compatibility) materials yet; see [Materials on 26.x](#materials-on-26x) for the ones they do have. [Weapon mods](#weapon-mods) support is in them; see [On 26.x](#on-26x). Everything else below describes the 1.21.1 builds.
 
 ## Contents
 
@@ -32,7 +32,8 @@ This README is for players, modpack developers and mod developers. Pack develope
 | Farmer's Delight or Farmer's Delight Refabricated | Optional; see [Farmer's Delight](#farmers-delight) |
 | Shield Expansion | Optional; see [Modded shields](#modded-shields) |
 | JEI | Optional; hidden Fight Club weapons stay out of its item list, see [Weapon mods](#weapon-mods) |
-| Ice and Fire, Antarchy, The Aether, Twilight Forest, Mekanism, Deeper and Darker, The Undergarden, Oreganized, Caverns & Chasms, Born in Chaos, Eidolon, Galosphere, Curiosities | Optional; each adds weapon materials, see [Built-in mod compatibility](#built-in-mod-compatibility) (1.21.1 only) |
+| Ice and Fire, Antarchy, The Aether, Twilight Forest, Mekanism, Alloyed, Deeper and Darker, The Undergarden, Oreganized, Caverns & Chasms, Born in Chaos, Eidolon, Galosphere, Curiosities | Optional; each adds weapon materials, see [Built-in mod compatibility](#built-in-mod-compatibility) (1.21.1 only) |
+| Bronze, The Lead Age, The Silver Age, Progression Reborn, Additional Additions, Adabranium | Optional; each adds weapon materials on 1.21.1 and 26.x, see [Built-in mod compatibility](#built-in-mod-compatibility) |
 
 Fight Club is needed on both the server and the client.
 
@@ -74,6 +75,7 @@ On a server, the server's `[gameplay]` and `[vanilla]` values are sent to every 
 | `gameplay` | `running_charge` | `true` | With a spear or trident lowered, running into a mob strikes it without releasing. |
 | `gameplay` | `weapon_throwing` | `true` | Right-click to throw spears and daggers. |
 | `gameplay` | `longsword_spin` | `true` | Hold right-click with a longsword to charge a spin attack that hits everything around you. |
+| `gameplay` | `mallard_guard_longsword_spin` | `true` | With Mallard Guard installed: right-click with a longsword charges Fight Club's spin. To parry with longswords instead, turn this off and add each longsword to `values` under `[items]` in `config/mallard_guard/items.toml`, such as `values = ["fight_club:iron_longsword[guard=1]"]`. |
 | `gameplay` | `mace_charge` | `true` | Hold attack with a mace to charge a smash: release on the ground for a smash around you, or while falling for a smash attack on the mob in front of or below you. |
 | `gameplay` | `mace_hit_streak` | `true` | Consecutive mace hits stack an attack speed bonus; a miss or a pause ends the streak. |
 | `gameplay` | `recovery` | `true` | Special attacks have a short recovery before the weapon can be used again. |
@@ -170,14 +172,16 @@ A datapack can give another mod's item a Fight Club weapon's moves, with no code
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `weapon` | required | `dagger`, `longsword`, `spear`, `sword` or `shield` |
-| `material` | `iron` (`base` for shields) | Which spec the items use: `weapons/<material>/<weapon>.json`. Use one of Fight Club's, or ship your own spec next to the file |
+| `weapon` | required | `dagger`, `longsword`, `spear`, `sword`, `shield` or, on 1.21.1, `mace` |
+| `material` | `iron` (`base` for shields and maces) | Which spec the items use: `weapons/<material>/<weapon>.json`. Use one of Fight Club's, or ship your own spec next to the file |
 | `items` | required | Item ids, or item tags starting with `#`. Ids of mods that aren't installed are skipped, so one file can cover optional mods |
 | `right_click` | `true` | Right click throws daggers and spears and charges the longsword spin. Set it to `false` for items that already do something on right click; they keep that and still get the left-click moves |
 | `spec_stats` | `false` | Replace the item's own attack damage and speed with the spec's. By default the item keeps its own, and the spec supplies everything else (reach, sweeps, charges, throws, recovery) |
 | `match_held_model` | `true` | Resize and turn the held dagger, longsword or spear to line up with Fight Club's own. Set it to `false` for models that come out too big or facing the wrong way; they keep the size and angle their own model sets. The `match_held_models` config option turns this off for every weapon |
 | `spec` | none | Spec fields that differ from the material's spec, such as `charge_damage` or `throw_damage`. The items get their own copy of the spec with these fields replaced, so each weapon's ability damage can be tuned on its own. Setting `attack_damage` to the item's own damage makes its abilities hit exactly as hard as the material's Fight Club weapon |
 | `replaces` | none | Fight Club items these items take the place of: a list of materials such as `["iron", "gold"]`, or `"all"` for wood through netherite. When one of the listed item ids is installed, Fight Club's `<material>_<weapon>` items lose their recipes and leave the creative tab, JEI and mob spawns. Existing ones keep working. The `hide_replaced_weapons` config option turns this off |
+| `requires_mod` | none | A mod id. The whole file is ignored when that mod isn't installed |
+| `kinetic_charge` | `false` | 26.x only, for `spear`. Keeps vanilla's held spear charge for items built like vanilla spears, instead of Fight Club's charged thrust |
 
 For example, a dagger that keeps its own hit damage but pounces for 18 and throws for 9:
 
@@ -192,17 +196,17 @@ For example, a dagger that keeps its own hit damage but pounces for 18 and throw
 
 `charge_damage` is the whole charged hit (dagger pounce, spear charge) and the longsword spin's damage; `throw_damage` is the thrown weapon's hit. For items that keep their own damage, `charge_damage` and `throw_damage` scale with how hard the item hits compared to the spec's `attack_damage`: an item that hits twice as hard as the iron dagger spec also pounces and throws twice as hard. This keeps one file right for weapons whose damage depends on what they're made of, like Silent Gear's.
 
-Mapped items get the full move set of their weapon: dagger pounce and throw, longsword arc sweep and spin, spear charge, thrust and throw, and for shields the bash, the narrower block angle and the bash pose. Fight Club's own items always use their own spec, and an id listed in a file wins over a tag. Changes apply on `/reload`, and the server sends the mappings to every player with the specs.
+Mapped items get the full move set of their weapon: dagger pounce and throw, longsword arc sweep and spin, spear charge, thrust and throw, mace charge, falling smash and hit streak, and for shields the bash, the narrower block angle and the bash pose. Fight Club's own items always use their own spec, and an id listed in a file wins over a tag. Changes apply on `/reload`, and the server sends the mappings to every player with the specs.
 
 ## Built-in mod compatibility
 
 ### Extra weapon materials
 
-When one of these mods is installed, Fight Club registers a longsword, spear and dagger in that mod's material, with recipes, textures and specs. These materials are in the 1.21.1 versions only. Nothing is registered when the mod is absent, and none of them are required. Item ids are `fight_club:<folder>/<material>/<weapon>`, such as `fight_club:iceandfire/dragonsteel_fire/longsword`, and specs use the material name, such as `weapons/dragonsteel_fire/longsword.json`.
+When one of these mods is installed, Fight Club registers a longsword, spear and dagger in that mod's material, with recipes, textures and specs. These are the 1.21.1 materials; [Materials on 26.x](#materials-on-26x) lists the ones in the 26.x builds. Nothing is registered when the mod is absent, and none of them are required. Item ids are `fight_club:<folder>/<material>/<weapon>`, such as `fight_club:iceandfire/dragonsteel_fire/longsword`, and specs use the material name, such as `weapons/dragonsteel_fire/longsword.json`.
 
 | Material | Enabled by | Item folder | Durability | Longsword / spear / dagger damage | Recipe | Repaired with |
 | --- | --- | --- | --- | --- | --- | --- |
-| Silver | Ice and Fire, Eidolon, Caverns & Chasms, Galosphere, Oreganized or Oreganized Argentum | `generic/silver` | 460 | 9.8 / 5.6 / 2.8 | `#c:ingots/silver` and sticks | `#c:ingots/silver` |
+| Silver | Ice and Fire, Eidolon, Caverns & Chasms, Galosphere, Oreganized, Oreganized Argentum or The Silver Age | `generic/silver` | 460 (208 with only The Silver Age) | 9.8 / 5.6 / 2.8 (10.8 / 6.2 / 3.1 with only The Silver Age) | `#c:ingots/silver` and sticks | `#c:ingots/silver` |
 | Electrum | Oreganized or Oreganized Electrum | `oreganized/electrum` | 1561 | 11.9 / 6.8 / 3.4 | Smithing: diamond Fight Club weapon + electrum ingot | Electrum ingot |
 | Necromium | Caverns & Chasms | `caverns_and_chasms/necromium` | 2031 | 13.3 / 7.6 / 3.8 | Smithing: diamond Fight Club weapon + necromium ingot | Necromium ingot |
 | Dark metal | Born in Chaos | `born_in_chaos/dark_metal` | 1100 | 12.6 / 7.2 / 3.6 | Dark metal ingots and a bone handle | Dark metal ingot |
@@ -216,12 +220,12 @@ When one of these mods is installed, Fight Club registers a longsword, spear and
 | Steeleaf | Twilight Forest | `twilightforest/steeleaf` | 131 | 11.9 / 6.8 / 3.4 | Steeleaf and sticks | Steeleaf |
 | Knightmetal | Twilight Forest | `twilightforest/knightmetal` | 512 | 11.9 / 6.8 / 3.4 | Knightmetal ingots and sticks | Knightmetal ingot |
 | Fiery | Twilight Forest | `twilightforest/fiery` | 1024 | 13.3 / 7.6 / 3.8 | Fiery ingots and a blaze rod | Fiery ingot |
-| Bronze | Mekanism | `mekanism/bronze` | 375 | 9.8 / 5.6 / 2.8 | Bronze ingots and sticks | Bronze ingot |
+| Bronze | Mekanism, Bronze | `mekanism/bronze` | 375 (350 without Mekanism) | 9.8 / 5.6 / 2.8 (10.5 / 6.0 / 3.0 without Mekanism) | Bronze ingots and sticks | Bronze ingot |
 | Lapis lazuli | Mekanism | `mekanism/lapis_lazuli` | 128 | 8.4 / 4.8 / 2.4 | Lapis lazuli and sticks | Lapis lazuli |
 | Osmium | Mekanism | `mekanism/osmium` | 1024 | 13.3 / 7.6 / 3.8 | Osmium ingots and sticks | Osmium ingot |
 | Refined glowstone | Mekanism | `mekanism/refined_glowstone` | 384 | 9.8 / 5.6 / 2.8 | Refined glowstone ingots and sticks | Refined glowstone ingot |
 | Refined obsidian | Mekanism | `mekanism/refined_obsidian` | 4096 | 17.5 / 10.0 / 5.0 | Refined obsidian ingots and sticks | Refined obsidian ingot |
-| Steel | Mekanism | `mekanism/steel` | 500 | 11.9 / 6.8 / 3.4 | Steel ingots and an iron ingot handle | Steel ingot |
+| Steel | Mekanism, Alloyed | `mekanism/steel` | 500 (1000 without Mekanism) | 11.9 / 6.8 / 3.4 | Mekanism: steel ingots and an iron ingot handle; Alloyed: steel ingots and sticks in its Forge | Steel ingot |
 | Resonarium | Deeper and Darker | `deeperdarker/resonarium` | 1601 | 11.9 / 6.8 / 3.4 | Smithing: diamond Fight Club weapon + resonarium template + resonarium plate | Resonarium plate |
 | Warden | Deeper and Darker | `deeperdarker/warden` | 2519 | 14.7 / 8.4 / 4.2 | Smithing: netherite Fight Club weapon + warden template + reinforced echo shard | Reinforced echo shard |
 | Cloggrum | The Undergarden | `undergarden/cloggrum` | 286 | 11.9 / 6.8 / 3.4 | Cloggrum ingots and sticks | Cloggrum ingot |
@@ -230,6 +234,12 @@ When one of these mods is installed, Fight Club registers a longsword, spear and
 | Forgotten | The Undergarden | `undergarden/forgotten` | 1876 | 11.9 / 6.8 / 3.4 | Smithing: cloggrum weapon + forgotten template + forgotten ingot | Forgotten ingot |
 | Aluminum | Curiosities | `curiosities/aluminum` | 250 | 9.8 / 5.6 / 2.8 | Smithing: iron Fight Club weapon + aluminum template + aluminum ingot | Aluminum ingot |
 | Invar | Curiosities | `curiosities/invar` | 2031 | 11.9 / 6.8 / 3.4 | Smithing: diamond Fight Club weapon + netherite template + invar ingot | Invar ingot |
+| Wolfram | Subterrous | `subterrous/wolfram` | 2031 | 13.3 / 7.6 / 3.8 | Wolfram ingots and sticks | Wolfram ingot |
+| Lead | The Lead Age | `theleadage/lead` | 28 | 13.3 / 7.6 / 3.8, swings 0.2 slower | Lead ingots and sticks | Lead ingot |
+| Rose | Progression Reborn | `progression_reborn/rose` | 281 | 9.8 / 5.6 / 2.8 | Smithing: gold Fight Club weapon + rose template + rose ingot | Rose ingot |
+| Rose gold | Additional Additions | `additionaladditions/rose_gold` | 900 | 11.9 / 6.8 / 3.4 | Crafting: iron Fight Club weapon + rose gold ingot, keeps enchantments | Rose gold ingot |
+| Vibranium | Adabranium | `adabranium/vibranium` | 2701 | 16.1 / 9.2 / 4.6 | Smithing: netherite Fight Club weapon + vibranium template + vibranium ingot | Vibranium ingot |
+| Adamantium | Adabranium | `adabranium/adamantium` | 3346 | 18.9 / 10.8 / 5.4 | Smithing: vibranium Fight Club weapon + adamantium template + adamantium ingot | Adamantium ingot |
 
 The damage column is the bundled spec; pack developers can change it like any other [weapon spec](#weapon-specs). The flamed, iced and electrified dragonbone and the three dragonsteels share one row each because their stats match. Dragonsteel follows Ice and Fire's `dragonSteelBaseDamage` and `dragonSteelBaseDurability` settings: the damage numbers are for the default of 25 and scale with it, so a modpack that buffs or nerfs Ice and Fire's dragonsteel sword moves Fight Club's dragonsteel weapons the same way. The Ultimate weapons are new Fight Club items alongside Antarchy's own ultimate sword and basilisk dagger; they don't replace them.
 
@@ -237,13 +247,35 @@ The Mekanism materials are enabled by Mekanism itself, which provides the ingots
 
 Oreganized can be installed whole or as its separate modules. Electrum weapons need the full mod or its Electrum module, and silver weapons work with the full mod or its Argentum module.
 
+With Progression Reborn, Fight Club's iron weapons follow that mod's iron gate: they are smithed from the copper weapon with an iron upgrade template and an iron ingot. On 1.21.1 it also turns on Fight Club's copper weapons.
+
+The swords from Bronze, The Lead Age, The Silver Age, Progression Reborn, Additional Additions and Adabranium block and dual wield like vanilla swords. Their spears get Fight Club's spear moves on 26.x; on 1.21.1 lead and silver spears do too when Vanilla Backport or Spears makes them craftable, and then take the place of Fight Club's. With Farmer's Delight installed, their knives take the place of the matching dagger.
+
+### Materials on 26.x
+
+The 26.x builds register a longsword and dagger, since spears come from vanilla and the other mods.
+
+| Material | Enabled by | Item folder | Durability | Longsword / dagger damage |
+| --- | --- | --- | --- | --- |
+| Tin | Bronze | `bronze/tin` | 151 | 8.8 / 2.5 |
+| Bronze | Bronze | `mekanism/bronze` | 500 | 9.8 / 2.8 |
+| Lead | The Lead Age | `theleadage/lead` | 28 | 13.3 / 3.8, swings 0.2 slower |
+| Silver | The Silver Age | `generic/silver` | 208 | 10.8 / 3.1 |
+| Rose | Progression Reborn | `progression_reborn/rose` | 281 | 9.8 / 2.8 |
+| Rose gold | Additional Additions | `additionaladditions/rose_gold` | 900 | 11.9 / 3.4 |
+| Vibranium | Adabranium | `adabranium/vibranium` | 2701 | 16.1 / 4.6 |
+| Adamantium | Adabranium | `adabranium/adamantium` | 3346 | 18.9 / 5.4 |
+
+Recipes match the 1.21.1 table; tin uses tin ingots and sticks. Rose, vibranium and adamantium weapons are fire resistant.
+
 ### Material perks
 
 Compat weapons keep what the source mod's own sword does. Perks apply to all three weapons, on every kind of hit: normal swings, sweeps, pierces, charges, spins and thrown hits.
 
 | Material | Perk |
 | --- | --- |
-| Silver | Ice and Fire's bonus damage against undead |
+| Silver | Ice and Fire's or The Silver Age's bonus damage against undead. With both installed, only the larger one applies |
+| Rose | Fire-resistant item; piglins are drawn to it |
 | Flamed, iced and electrified dragonbone; fire, ice and lightning dragonsteel | Ice and Fire's own dragon-blood and dragonsteel effects (burn, freeze or lightning on hit) |
 | Dark metal | Born in Chaos's own on-hit effect for its sharpened dark metal sword |
 | Zanite | Grows stronger as it loses durability, by the Aether's formula: up to 2.5x the base damage when nearly broken |
@@ -260,6 +292,7 @@ Compat weapons keep what the source mod's own sword does. Perks apply to all thr
 | Forgotten | 1.5x damage against Undergarden creatures, except bosses |
 | Aluminum | +1 reach on the spear and dagger, from Curiosities' own aluminum tool bonus. The longsword doesn't get it, since it already has the longest sweep. |
 | Invar | Curiosities' armor piercing (+15%); fire-resistant item |
+| Wolfram | Subterrous' health negation: each hit deals another 4% of the target's max health, less against targets with very high health. Swings knock back further. Dropped weapons sink in water and survive explosions. |
 
 Bronze, lapis lazuli, osmium, steel, resonarium, cloggrum, electrum, necromium, plain dragonbone and ultimate have no perk, because the source mod's sword has none. Perk tooltips use the source mod's own text where it has one.
 
@@ -274,6 +307,7 @@ Fight Club works with Better Combat installed, and ships Better Combat weapon at
 - Better Combat plays the swing animations and sounds. Fight Club's own swing sounds turn off.
 - Fight Club pauses Better Combat's attacks, including hold-to-attack, while a spear charge or dagger pounce is held, so the charge and the swing don't fight each other.
 - Extra reach comes from the `range_bonus` in Fight Club's weapon attribute files instead of Fight Club's own reach modifier, so it isn't applied twice.
+- On 1.21.1, Better Combat picks which mobs a swing hits, so Fight Club's own sweep and spear pierce stay off during it. They still apply to charged hits, and to weapons without Better Combat attributes.
 
 ### Vanilla Backport
 
@@ -321,7 +355,7 @@ Things worth knowing:
 
 The 26.x builds include the same weapon mod support: the same mapping files, hiding, recipe removal, damage scaling and held poses, and the JEI plugin. The differences:
 
-- 26.x has vanilla spears instead of Fight Club's, so another mod's spear gets Fight Club's spear moves but doesn't hide anything, and vanilla's spears stay craftable.
+- 26.x has vanilla spears instead of Fight Club's, so another mod's spear gets Fight Club's spear moves but doesn't hide anything (files with `kinetic_charge` keep vanilla's held charge), and vanilla's spears stay craftable.
 - Mod availability decides what works where. Silent Gear has a NeoForge build for 26.1, and Spartan Weaponry Unofficial has one for 26.1. Farmer's Delight Refabricated has Fabric builds for 26.1 and 26.3, where its copper knife also hides Fight Club's copper dagger. Simply Swords and Spartan Weaponry Reborn have no 26.x release yet; their mapping files are included and take effect if they get one with the same item ids.
 
 ### Silent Gear
@@ -352,6 +386,8 @@ When Simply Swords is installed, its iron, gold, diamond and netherite weapons g
 
 Fight Club's iron, gold, diamond and netherite daggers, longswords and spears are hidden; wood, stone and copper stay, since Simply Swords has none. Runic and unique weapons, scythes, warglaives, chakrams, greataxes and greathammers are left to Simply Swords, along with its own Better Combat animations. The mappings are under `data/fight_club/weapon_items/simplyswords/`, with one file per sai.
 
+On 1.21.1, a runic weapon keeps its own right-click while its gem uses it: Momentum, Ward, Immolation or Throwing. With any other gem, right-click is Fight Club's.
+
 A sai pounces and throws exactly as hard as the Fight Club dagger of the same material: an iron sai pounces for 11.2 and throws for 5.6.
 
 ### Spartan Weaponry
@@ -377,7 +413,7 @@ Every knife in Farmer's Delight's `farmersdelight:tools/knives` tag is mapped, s
 
 Pounces and throws hit exactly as hard as the Fight Club dagger of the same material (flint matches stone): an iron knife pounces for 11.2 and throws for 5.6, like the iron dagger. Add-on knives scale from the iron knife, so one that hits for 3.5 also pounces for 11.2.
 
-Only the daggers Farmer's Delight has its own knife for are hidden: iron, gold, diamond and netherite, plus copper on 26.x where Farmer's Delight has a copper knife. Fight Club's wood, stone and copper daggers (on 1.21.1) and every dagger from [Extra weapon materials](#extra-weapon-materials), such as ultimate or dragonsteel, stay craftable, and add-on knives don't hide anything. The flint knife doesn't hide Fight Club's stone dagger. The mappings are under `data/fight_club/weapon_items/farmersdelight/`: one file per knife, and `dagger.json` for the tag. Each file's `spec` sets `attack_damage` to the knife's own damage, which is the point where its abilities match the dagger's.
+Only the daggers Farmer's Delight has its own knife for are hidden: iron, gold, diamond and netherite, plus copper on 26.x where Farmer's Delight has a copper knife. Knives from Subterrous (wolfram), Bronze (bronze, plus tin on 26.x), The Lead Age (lead), The Silver Age (silver) and Progression Reborn (rose, 26.x) also take the place of the dagger in the same material. Fight Club's wood, stone and copper daggers (on 1.21.1) and every other dagger from [Extra weapon materials](#extra-weapon-materials), such as ultimate or dragonsteel, stay craftable, and other add-on knives don't hide anything. The flint knife doesn't hide Fight Club's stone dagger. The mappings are under `data/fight_club/weapon_items/farmersdelight/`: one file per knife, and `dagger.json` for the tag. Each file's `spec` sets `attack_damage` to the knife's own damage, which is the point where its abilities match the dagger's.
 
 ## Java API
 

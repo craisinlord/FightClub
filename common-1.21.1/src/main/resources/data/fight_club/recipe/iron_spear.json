@@ -8,6 +8,15 @@
           "vanillabackport"
         ]
       }
+    },
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:all_mods_loaded",
+        "values": [
+          "progression_reborn"
+        ]
+      }
     }
   ],
   "neoforge:conditions": [
@@ -16,6 +25,13 @@
       "value": {
         "type": "neoforge:mod_loaded",
         "modid": "vanillabackport"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "progression_reborn"
       }
     }
   ],

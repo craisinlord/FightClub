@@ -2,6 +2,8 @@ package com.craisinlord.fightclub.mixin;
 
 import com.craisinlord.fightclub.client.FirstPersonHands;
 import com.craisinlord.fightclub.client.PunchyHands;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.player.LocalPlayer;
@@ -24,6 +26,17 @@ public abstract class ItemInHandRendererTakeoverMixin {
     @Shadow private float oMainHandHeight;
     @Shadow private float offHandHeight;
     @Shadow private float oOffHandHeight;
+
+    @WrapMethod(method = "renderHandsWithItems")
+    private void fightClub$drawingHands(float partialTick, PoseStack poseStack, MultiBufferSource.BufferSource buffer,
+                                        LocalPlayer player, int light, Operation<Void> original) {
+        PunchyHands.setDrawing(true);
+        try {
+            original.call(partialTick, poseStack, buffer, player, light);
+        } finally {
+            PunchyHands.setDrawing(false);
+        }
+    }
 
     @Inject(method = "renderHandsWithItems", at = @At("HEAD"), cancellable = true)
     private void fightClub$takeover(float partialTick, PoseStack poseStack, MultiBufferSource.BufferSource buffer,

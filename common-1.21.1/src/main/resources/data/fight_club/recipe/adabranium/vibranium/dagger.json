@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:any_mods_loaded",
+      "values": [
+        "adabranium"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "adabranium"
+    }
+  ],
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "adabranium:vibranium_upgrade_smithing_template"
+  },
+  "base": {
+    "tag": "fight_club:daggers/netherite"
+  },
+  "addition": {
+    "item": "adabranium:vibranium_ingot"
+  },
+  "result": {
+    "id": "fight_club:adabranium/vibranium/dagger",
+    "count": 1
+  }
+}

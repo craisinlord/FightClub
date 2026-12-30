@@ -1,0 +1,11 @@
+{
+  "requires_mod": "vanillabackport",
+  "weapon": "spear",
+  "material": "iron",
+  "items": [
+    "theleadage:lead_spear"
+  ],
+  "replaces": [
+    "theleadage/lead"
+  ]
+}

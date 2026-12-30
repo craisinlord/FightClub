@@ -23,6 +23,10 @@ public final class BetterCombatCompat {
         if (isLoaded() && player != null && player.level().isClientSide()) Api.setLocalPaused(player, paused);
     }
 
+    public static boolean swinging(Player player) {
+        return isLoaded() && Api.swinging(player);
+    }
+
     private static int clientAttackStarts;
     private static boolean listening;
 
@@ -41,6 +45,10 @@ public final class BetterCombatCompat {
     }
 
     private static final class Api {
+        static boolean swinging(Player player) {
+            return player instanceof net.bettercombat.logic.PlayerAttackProperties swing && swing.getComboCount() >= 0;
+        }
+
         static void setAttacksDisabled(ServerPlayer player, boolean disabled) {
             net.bettercombat.api.CombatFlags.setAttacksDisabled(player, disabled);
         }

@@ -1,0 +1,24 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:any_mods_loaded",
+      "values": [
+        "additionaladditions"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "additionaladditions"
+    }
+  ],
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "#fight_club:daggers/iron",
+  "material": "additionaladditions:rose_gold_ingot",
+  "result": {
+    "id": "fight_club:additionaladditions/rose_gold/dagger",
+    "count": 1
+  }
+}

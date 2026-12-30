@@ -114,7 +114,7 @@ public abstract class ItemInHandRendererMixin implements com.craisinlord.fightcl
                 held = view.amount();
                 recoil = view.recoil();
             }
-            if (kind.hasRecovery()) {
+            if (kind.hasRecovery() && !PunchyCompat.ownsSwings()) {
                 dip = fightClub$smooth(player.getCooldowns().getCooldownPercent(stack, partialTick));
             }
         } else if (view != null && view.pose() == CombatPose.SWORD_BLOCK_DUAL && kind == WeaponKind.SWORD) {

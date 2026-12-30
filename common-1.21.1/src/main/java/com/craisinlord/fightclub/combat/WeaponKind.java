@@ -15,6 +15,7 @@ public enum WeaponKind {
                 case "spear" -> SPEAR;
                 case "dagger" -> DAGGER;
                 case "sword" -> SWORD;
+                case "mace" -> MACE;
                 default -> NONE;
             };
         }

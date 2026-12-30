@@ -3,6 +3,7 @@ package com.craisinlord.fightclub.combat;
 import com.craisinlord.fightclub.CombatConfig;
 import com.craisinlord.fightclub.compat.BetterCombatCompat;
 import com.craisinlord.fightclub.compat.CompatAbilities;
+import com.craisinlord.fightclub.compat.MallardGuardCompat;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -40,7 +41,7 @@ public final class LongswordSpin {
 
     public static boolean hasSpin(ItemStack stack) {
         WeaponSpec spec = spec(stack);
-        return spec != null && CombatConfig.enabled(CombatConfig.LONGSWORD_SPIN) && spec.chargeTicks() > 0 && spec.spinRadius() > 0.0f;
+        return spec != null && MallardGuardCompat.longswordSpin() && !CombatWeapons.keepsOwnUse(stack) && spec.chargeTicks() > 0 && spec.spinRadius() > 0.0f;
     }
 
     public static int chargeTicks(ItemStack stack) {
@@ -89,7 +90,8 @@ public final class LongswordSpin {
         WeaponSpec spec = spec(stack);
         if (spec == null || !(player.level() instanceof ServerLevel level)) return;
         DamageSource source = player.damageSources().playerAttack(player);
-        if (spec.chargeDamage() > 0.0f && target.hurt(source, CombatWeapons.chargeDamage(stack, spec) * scale)) {
+        if (spec.chargeDamage() > 0.0f && target.hurt(source, CombatWeapons.chargeDamage(stack, spec) * scale
+                + com.craisinlord.fightclub.compat.SilverAgeCompat.swingBonus(target, source))) {
             EnchantmentHelper.doPostAttackEffects(level, target, source);
                 CompatAbilities.onHit(stack, target, player, CompatAbilities.Hit.SPIN);
         }
@@ -154,7 +156,8 @@ public final class LongswordSpin {
     public static boolean arcHit(Player player, ItemStack stack, LivingEntity target, float base) {
         if (!(player.level() instanceof ServerLevel level)) return false;
         DamageSource source = player.damageSources().playerAttack(player);
-        float damage = EnchantmentHelper.modifyDamage(level, stack, target, source, base);
+        float damage = EnchantmentHelper.modifyDamage(level, stack, target, source, base)
+                + com.craisinlord.fightclub.compat.SilverAgeCompat.swingBonus(target, source);
         if (!target.hurt(source, damage)) return false;
         float yaw = player.getYRot() * Mth.DEG_TO_RAD;
         CombatPlatform.knockback(target, 0.4, Mth.sin(yaw), -Mth.cos(yaw), player);

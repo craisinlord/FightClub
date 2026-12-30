@@ -1,0 +1,14 @@
+{
+  "requires_mod": "farmersdelight",
+  "weapon": "dagger",
+  "material": "silver",
+  "spec": {
+    "attack_damage": 4.0
+  },
+  "items": [
+    "thesilverage:silver_knife"
+  ],
+  "replaces": [
+    "generic/silver"
+  ]
+}

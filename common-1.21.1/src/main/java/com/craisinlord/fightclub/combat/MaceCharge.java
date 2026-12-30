@@ -8,6 +8,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -32,18 +34,18 @@ public final class MaceCharge {
         return slamming;
     }
 
-    public static WeaponSpec spec() {
-        return WeaponSpecs.getOrLoadBuiltin("base", "mace");
+    public static WeaponSpec spec(Player player) {
+        return CombatWeapons.maceSpec(player.getMainHandItem().getItem());
     }
 
     public static boolean ready(Player player, int heldTicks) {
-        WeaponSpec spec = spec();
+        WeaponSpec spec = spec(player);
         return spec != null && spec.chargeTicks() > 0 && heldTicks >= spec.chargeTicks();
     }
 
     public static void release(Player player) {
         if (!(player.level() instanceof ServerLevel level)) return;
-        WeaponSpec spec = spec();
+        WeaponSpec spec = spec(player);
         if (spec == null) return;
         if (MaceItem.canSmashAttack(player)) {
             airSmash(player);
@@ -60,8 +62,23 @@ public final class MaceCharge {
             return;
         }
         ((com.craisinlord.fightclub.mixin.LivingEntityAccessor) player).fightClub$setAttackStrengthTicker(1000);
-        CombatAttacks.attackWithBonus(player, target, 0.0F);
+        ItemStack stack = player.getMainHandItem();
+        boolean mapped = !(stack.getItem() instanceof MaceItem);
+        float bonus = mapped ? Items.MACE.getAttackDamageBonus(target, 0.0F, player.damageSources().playerAttack(player)) : 0.0F;
+        float health = target.getHealth() + target.getAbsorptionAmount();
+        CombatAttacks.attackWithBonus(player, target, bonus);
+        if (mapped && target.getHealth() + target.getAbsorptionAmount() < health) {
+            Items.MACE.hurtEnemy(stack, target, player);
+            player.resetFallDistance();
+        }
         player.resetAttackStrengthTicker();
+    }
+
+    public static void afterMappedHit(Player player, LivingEntity target) {
+        if (slamming || player.getMainHandItem().getItem() instanceof MaceItem || MaceItem.canSmashAttack(player)) return;
+        MaceHitStreak.onHit(player);
+        WeaponSpec spec = spec(player);
+        if (spec != null) CombatAttacks.sweep(player, target, spec);
     }
 
     private static LivingEntity airTarget(Player player) {

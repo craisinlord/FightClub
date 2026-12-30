@@ -27,7 +27,8 @@ public final class ExternalWeapons {
     private static final Set<String> WEAPONS = Set.of("dagger", "longsword", "spear", "sword", "shield");
     private static final List<String> TIER_MATERIALS = List.of("wood", "stone", "copper", "iron", "gold", "diamond", "netherite");
 
-    public record Entry(String weapon, String material, boolean rightClick, boolean specStats, boolean matchHeldModel) {}
+    public record Entry(String weapon, String material, boolean rightClick, boolean specStats, boolean matchHeldModel,
+                        boolean kineticCharge) {}
 
     private record Mappings(Map<Item, Entry> items, List<Map.Entry<TagKey<Item>, Entry>> tags) {
         static final Mappings EMPTY = new Mappings(Map.of(), List.of());
@@ -101,6 +102,16 @@ public final class ExternalWeapons {
         return Set.copyOf(replaced);
     }
 
+    public static Set<Identifier> recipeIds(Set<Item> replaced) {
+        Set<Identifier> ids = new java.util.HashSet<>();
+        for (Item item : replaced) {
+            Identifier id = BuiltInRegistries.ITEM.getKey(item);
+            ids.add(id);
+            ids.add(id.withPrefix("progression_reborn/"));
+        }
+        return ids;
+    }
+
     private static List<Item> matching(String pattern) {
         java.util.regex.Pattern regex = java.util.regex.Pattern.compile(java.util.Arrays.stream(pattern.split(java.util.regex.Pattern.quote("*"), -1))
                 .map(java.util.regex.Pattern::quote).collect(java.util.stream.Collectors.joining(".*")));
@@ -116,7 +127,10 @@ public final class ExternalWeapons {
         for (Map.Entry<Identifier, Resource> file
                 : manager.listResources(DIRECTORY, path -> path.getPath().endsWith(".json")).entrySet()) {
             try (Reader reader = file.getValue().openAsReader()) {
-                raw.put(file.getKey().toString(), JsonParser.parseReader(reader).toString());
+                JsonElement json = JsonParser.parseReader(reader);
+                if (json.isJsonObject() && json.getAsJsonObject().has("requires_mod")
+                        && !CombatPlatform.isModLoaded(json.getAsJsonObject().get("requires_mod").getAsString())) continue;
+                raw.put(file.getKey().toString(), json.toString());
             } catch (Exception exception) {
                 LOGGER.error("Ignoring unreadable weapon item file {}: {}", file.getKey(), exception.getMessage());
             }
@@ -155,7 +169,8 @@ public final class ExternalWeapons {
                 Entry entry = new Entry(weapon, material,
                         !json.has("right_click") || json.get("right_click").getAsBoolean(),
                         json.has("spec_stats") && json.get("spec_stats").getAsBoolean(),
-                        !json.has("match_held_model") || json.get("match_held_model").getAsBoolean());
+                        !json.has("match_held_model") || json.get("match_held_model").getAsBoolean(),
+                        json.has("kinetic_charge") && json.get("kinetic_charge").getAsBoolean());
                 if (!json.has("spec") && WeaponSpecs.getOrLoadBuiltin(material, weapon) == null) {
                     LOGGER.warn("{}: no weapon spec {}/{} (add weapons/{}/{}.json); its items get no Fight Club stats",
                             file, material, weapon, material, weapon);

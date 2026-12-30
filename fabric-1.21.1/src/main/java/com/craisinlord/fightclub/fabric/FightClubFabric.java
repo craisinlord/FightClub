@@ -41,6 +41,8 @@ public final class FightClubFabric implements ModInitializer {
                 Registry.register(BuiltInRegistries.SOUND_EVENT, sound.getLocation(), sound));
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, com.craisinlord.fightclub.combat.CombatParticles.LONGSWORD_SWEEP_ID,
                 com.craisinlord.fightclub.combat.CombatParticles.LONGSWORD_SWEEP);
+        Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, com.craisinlord.fightclub.compat.WeaponUpgradeRecipe.ID,
+                com.craisinlord.fightclub.compat.WeaponUpgradeRecipe.SERIALIZER);
         List<Item> combatItems = new ArrayList<>();
         for (String material : MATERIALS) for (String weapon : WEAPONS) {
             if (!com.craisinlord.fightclub.combat.CombatWeapons.registersOwn(material, weapon)) continue;
@@ -54,7 +56,7 @@ public final class FightClubFabric implements ModInitializer {
             for (String weapon : CompatMaterial.WEAPONS) {
                 combatItems.add(Registry.register(BuiltInRegistries.ITEM,
                         ResourceLocation.fromNamespaceAndPath(FightClub.MOD_ID, compat.itemPath(weapon)),
-                        new CombatWeaponItem(compat.material, weapon, compat, com.craisinlord.fightclub.compat.CompatAbilities.properties(compat))));
+                        new CombatWeaponItem(compat.specMaterial(), weapon, compat, com.craisinlord.fightclub.compat.CompatAbilities.properties(compat))));
             }
             FightClub.LOGGER.info("Fight Club: enabled {} weapons", compat.material);
         }

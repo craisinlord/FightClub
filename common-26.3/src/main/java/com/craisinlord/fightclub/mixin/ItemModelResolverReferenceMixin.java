@@ -53,6 +53,16 @@ public abstract class ItemModelResolverReferenceMixin {
         for (int i = 0; i < layers.fightClub$activeLayerCount(); i++) layers.fightClub$layers()[i].setItemTransform(transform);
     }
 
+    @Inject(method = "appendItemLayers", at = @At("RETURN"))
+    private void fightClub$punchyHold(ItemStackRenderState output, ItemStack item, ItemDisplayContext displayContext,
+                                      Level level, ItemOwner owner, int seed, CallbackInfo ci) {
+        if (fightClub$resolving) return;
+        ItemTransform hold = CombatModels.punchyHold(item, displayContext);
+        if (hold == null) return;
+        ItemStackRenderStateAccessor layers = (ItemStackRenderStateAccessor) output;
+        for (int i = 0; i < layers.fightClub$activeLayerCount(); i++) layers.fightClub$layers()[i].setItemTransform(hold);
+    }
+
     @Unique
     private static List<SpriteContents> fightClub$sprites(ItemStackRenderState state) {
         ItemStackRenderStateAccessor layers = (ItemStackRenderStateAccessor) state;

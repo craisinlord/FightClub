@@ -29,8 +29,16 @@ public final class CombatWeapons {
         return backportLoaded;
     }
 
+    private static boolean progressionReborn() {
+        return CombatPlatform.isModLoaded("progression_reborn");
+    }
+
+    private static boolean copperOff() {
+        return !progressionReborn() && !com.craisinlord.fightclub.compat.VanillaBackportCompat.copperToolset();
+    }
+
     public static boolean registersOwn(String material, String weapon) {
-        if (material.equals("copper") && !backportSpears()) return false;
+        if (material.equals("copper") && !backportSpears() && !progressionReborn()) return false;
         return !weapon.equals("spear") || !backportSpears() || !BACKPORT_SPEAR_MATERIALS.contains(material);
     }
 
@@ -46,14 +54,14 @@ public final class CombatWeapons {
 
     public static java.util.Set<Item> disabledCopperItems() {
         java.util.Set<Item> disabled = new java.util.HashSet<>();
-        if (backportSpears() && !com.craisinlord.fightclub.compat.VanillaBackportCompat.copperToolset()) {
+        if (backportSpears() && copperOff()) {
             for (Item item : BuiltInRegistries.ITEM) if (copperWeapon(item)) disabled.add(item);
         }
         return disabled;
     }
 
     private static boolean copperDisabled(Item item) {
-        return copperWeapon(item) && !com.craisinlord.fightclub.compat.VanillaBackportCompat.copperToolset();
+        return copperWeapon(item) && copperOff();
     }
 
     private static boolean copperWeapon(Item item) {
@@ -209,7 +217,17 @@ public final class CombatWeapons {
     }
 
     public static boolean isMace(Item item) {
-        return item instanceof net.minecraft.world.item.MaceItem;
+        return item instanceof net.minecraft.world.item.MaceItem || is(item, "mace");
+    }
+
+    public static WeaponSpec maceSpec(Item item) {
+        WeaponSpec spec = is(item, "mace") ? spec(item) : null;
+        return spec != null ? spec : WeaponSpecs.getOrLoadBuiltin("base", "mace");
+    }
+
+    public static boolean keepsOwnUse(ItemStack stack) {
+        ExternalWeapons.Entry external = external(stack.getItem());
+        return external != null && (!external.rightClick() || com.craisinlord.fightclub.compat.SimplySwordsCompat.gemTakesUse(stack));
     }
 
     public static boolean ownStats(Item item) {

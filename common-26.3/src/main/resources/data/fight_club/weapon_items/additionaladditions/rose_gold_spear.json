@@ -1,0 +1,8 @@
+{
+  "weapon": "spear",
+  "material": "diamond",
+  "kinetic_charge": true,
+  "items": [
+    "additionaladditions:rose_gold_spear"
+  ]
+}

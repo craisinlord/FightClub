@@ -49,6 +49,7 @@ public final class DevCompatTest {
     private static final TreeMap<Integer, Runnable> STEPS = new TreeMap<>();
     private static final Map<String, Float> HEALTH = new LinkedHashMap<>();
     private static final Map<String, Integer> TARGETS = new LinkedHashMap<>();
+    private static double dummyHealth = 500.0;
 
     private DevCompatTest() {}
 
@@ -152,6 +153,34 @@ public final class DevCompatTest {
             t = aoeTest(server, t + 10, "plain", ItemStack::copy);
             t = aoeTest(server, t + 10, "attack_aoe_i", stack -> augmented(stack, "attack_aoe_i"));
             STEPS.put(t += 5, DevCompatTest::reportInHandModels);
+            STEPS.put(t + 20, () -> {
+                log("DONE");
+                mc.stop();
+            });
+            return;
+        }
+        if (ns.equals("subterrous")) {
+            dummyHealth = 100.0;
+            STEPS.put(t += 5, () -> onServer(server, () -> reportWolfram(server)));
+            STEPS.put(t += 5, DevCompatTest::reportWolframClient);
+            for (String material : new String[]{"fight_club:subterrous/wolfram/", "fight_club:netherite_"}) {
+                for (String weapon : new String[]{"longsword", "spear", "dagger"}) t = swingTest(server, t + 5, material + weapon);
+                t = pounceTest(server, t + 5, material + "dagger");
+                t = throwTest(mc, server, t + 5, material + "dagger");
+                t = throwTest(mc, server, t + 5, material + "spear");
+                t = spinTest(mc, server, t + 5, material + "longsword");
+            }
+            for (String weapon : new String[]{"longsword", "spear", "dagger"}) {
+                t = visualTest(mc, server, t + 5, "fight_club:subterrous/wolfram/" + weapon);
+            }
+            STEPS.put(t + 20, () -> {
+                log("DONE");
+                mc.stop();
+            });
+            return;
+        }
+        if (ns.equals("bettercombat")) {
+            t = DevBetterCombatTest.schedule(STEPS, server, t);
             STEPS.put(t + 20, () -> {
                 log("DONE");
                 mc.stop();
@@ -444,6 +473,55 @@ public final class DevCompatTest {
         }
     }
 
+    private static int swingTest(MinecraftServer server, int t, String path) {
+        String key = "swing " + path;
+        STEPS.put(t, () -> onServer(server, () -> target(key, dummy(arena(server, path), 2.0))));
+        STEPS.put(t + 40, () -> onServer(server, () -> {
+            ServerPlayer player = player(server);
+            log("{}: knockback={} strength={}", key, player.getAttributeValue(Attributes.ATTACK_KNOCKBACK), player.getAttackStrengthScale(0.5f));
+            player.attack(player.serverLevel().getEntity(TARGETS.get(key)));
+        }));
+        STEPS.put(t + 65, () -> onServer(server, () -> report(server, key)));
+        return t + 66;
+    }
+
+    private static void reportWolfram(MinecraftServer server) {
+        ItemStack ingot = stack("subterrous:wolfram_ingot"), stick = new ItemStack(net.minecraft.world.item.Items.STICK);
+        log("crafted sword shape: {}", crafted(server, "M  M  S  ", ingot, stick));
+        log("crafted shovel shape: {}", crafted(server, "M  S  S  ", ingot, stick));
+        log("crafted longsword shape: {}", crafted(server, " M  M MSM", ingot, stick));
+        log("crafted spear shape: {}", crafted(server, "  M S S  ", ingot, stick));
+        log("crafted dagger shape: {}", crafted(server, "M  S     ", ingot, stick));
+        var tag = net.minecraft.tags.TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("subterrous", "wolfram_items"));
+        for (String path : new String[]{"fight_club:subterrous/wolfram/longsword", "fight_club:subterrous/wolfram/spear",
+                "fight_club:subterrous/wolfram/dagger", "subterrous:wolfram_sword"}) {
+            ItemStack stack = stack(path);
+            List<String> mods = new java.util.ArrayList<>();
+            stack.forEachModifier(net.minecraft.world.entity.EquipmentSlot.MAINHAND, (attribute, modifier) ->
+                    mods.add(attribute.getRegisteredName() + "=" + modifier.amount()));
+            log("wolfram {}: tagged={} maxDamage={} enchantability={} repair={} mods={}", path, stack.is(tag), stack.getMaxDamage(),
+                    stack.getItem().getEnchantmentValue(), stack.getItem().isValidRepairItem(stack, ingot), mods);
+        }
+    }
+
+    private static String crafted(MinecraftServer server, String grid, ItemStack ingot, ItemStack stick) {
+        List<ItemStack> slots = grid.chars().mapToObj(c -> c == 'M' ? ingot.copy() : c == 'S' ? stick.copy() : ItemStack.EMPTY).toList();
+        var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, slots);
+        return server.getRecipeManager().getRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, server.overworld())
+                .stream().map(recipe -> recipe.id().toString()).toList().toString();
+    }
+
+    private static void reportWolframClient() {
+        Minecraft mc = Minecraft.getInstance();
+        for (String weapon : new String[]{"longsword", "spear", "dagger"}) {
+            ItemStack stack = stack("fight_club:subterrous/wolfram/" + weapon);
+            log("tooltip {}: {}", weapon, stack.getTooltipLines(Item.TooltipContext.of(mc.level), mc.player, net.minecraft.world.item.TooltipFlag.NORMAL)
+                    .stream().map(net.minecraft.network.chat.Component::getString).toList());
+            if (!weapon.equals("dagger")) log("inHand {}: {}", weapon, CombatModels.inHand(stack) != null ? "loaded" : "MISSING");
+        }
+        reportCreativeTab();
+    }
+
     private static final String[] MYSTICAL = {"inferium", "prudentium", "tertium", "imperium", "supremium", "awakened_supremium"};
 
     private static void reportMystical(MinecraftServer server) {
@@ -528,12 +606,12 @@ public final class DevCompatTest {
         return stack;
     }
 
-    private static ItemStack stack(String path) {
+    static ItemStack stack(String path) {
         return BuiltInRegistries.ITEM.getOptional(path.contains(":") ? ResourceLocation.parse(path) : ResourceLocation.fromNamespaceAndPath(ns, path))
                 .map(ItemStack::new).orElse(ItemStack.EMPTY);
     }
 
-    private static ServerPlayer arena(MinecraftServer server, String path) {
+    static ServerPlayer arena(MinecraftServer server, String path) {
         ServerPlayer player = player(server);
         com.craisinlord.fightclub.combat.CombatRecovery.clear(player);
         CombatChargeState.clear(player);
@@ -549,24 +627,24 @@ public final class DevCompatTest {
         return player;
     }
 
-    private static Zombie dummy(ServerPlayer player, double distance) {
+    static Zombie dummy(ServerPlayer player, double distance) {
         ServerLevel level = player.serverLevel();
         Zombie zombie = net.minecraft.world.entity.EntityType.HUSK.create(level);
         zombie.setNoAi(true);
         zombie.setPersistenceRequired();
-        zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500.0);
+        zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(dummyHealth);
         zombie.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0);
-        zombie.setHealth(500.0F);
+        zombie.setHealth((float) dummyHealth);
         zombie.moveTo(player.getX(), player.getY(), player.getZ() + distance, 180.0F, 0.0F);
         level.addFreshEntity(zombie);
         return zombie;
     }
 
-    private static ServerPlayer player(MinecraftServer server) {
+    static ServerPlayer player(MinecraftServer server) {
         return server.getPlayerList().getPlayers().get(0);
     }
 
-    private static void onServer(MinecraftServer server, Runnable runnable) {
+    static void onServer(MinecraftServer server, Runnable runnable) {
         server.execute(() -> {
             try {
                 runnable.run();
@@ -581,7 +659,7 @@ public final class DevCompatTest {
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput().withPermission(4), command);
     }
 
-    private static void log(String message, Object... args) {
+    static void log(String message, Object... args) {
         FightClub.LOGGER.info("COMPATTEST " + message, args);
     }
 

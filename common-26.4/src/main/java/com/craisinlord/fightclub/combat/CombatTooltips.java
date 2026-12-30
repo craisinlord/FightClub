@@ -99,7 +99,7 @@ public final class CombatTooltips {
         boolean toss = CombatConfig.throwing(kind);
         switch (kind) {
             case "sword" -> { if (com.craisinlord.fightclub.compat.MallardGuardCompat.swordBlocking()) parts.add("block"); if (on(CombatConfig.DUAL_WIELDING)) parts.add("dual"); }
-            case "longsword" -> { if (on(CombatConfig.LONGSWORD_SPIN)) parts.add("spin"); if (on(CombatConfig.LONGSWORD_OFFHAND)) parts.add("offhand"); }
+            case "longsword" -> { if (com.craisinlord.fightclub.compat.MallardGuardCompat.longswordSpin()) parts.add("spin"); if (on(CombatConfig.LONGSWORD_OFFHAND)) parts.add("offhand"); }
             case "spear" -> { if (charge) parts.add(toss ? "charge" : "charge_use"); if (toss) parts.add("throw"); }
             case "dagger" -> { if (charge) parts.add(toss ? "stab" : "stab_use"); if (toss) parts.add("throw"); }
             case "trident" -> { if (charge) parts.add("charge"); parts.add("throw"); }
@@ -131,7 +131,8 @@ public final class CombatTooltips {
                     Math.round((1.0F - (spec.blocking() && com.craisinlord.fightclub.compat.MallardGuardCompat.swordBlocking() ? spec.dualBlockingDamageMultiplier() : 1.0F)) * 100.0F)));
         }
         if (spec.chargeTicks() > 0 && spec.chargeDamage() > 0.0F && on(CombatConfig.CHARGED_ATTACKS)
-                && (!"mace".equals(kind) || on(CombatConfig.MACE_CHARGE))) {
+                && (!"mace".equals(kind) || on(CombatConfig.MACE_CHARGE))
+                && (!"longsword".equals(kind) || com.craisinlord.fightclub.compat.MallardGuardCompat.longswordSpin())) {
             lines.add(stat("charge", number(CombatWeapons.chargeDamage(stack, spec)), seconds(spec.chargeTicks())));
         }
         if (spec.recoveryTicks() > 0) {

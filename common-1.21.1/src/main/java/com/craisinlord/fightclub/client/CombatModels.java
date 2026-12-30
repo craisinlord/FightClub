@@ -5,12 +5,14 @@ import com.craisinlord.fightclub.FightClub;
 import com.craisinlord.fightclub.combat.CombatWeapons;
 import com.craisinlord.fightclub.combat.ExternalWeapons;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -95,6 +97,26 @@ public final class CombatModels {
         String weapon = CombatWeapons.weapon(stack.getItem());
         if (weapon == null || weapon.equals("dagger")) return null;
         return model(IN_HAND_IDS.computeIfAbsent(stack.getItem(), item -> modelPath(item, "_in_hand")));
+    }
+
+    private static final ItemTransform PUNCHY_LONGSWORD_RIGHT = punchyLongsword(1.0F);
+    private static final ItemTransform PUNCHY_LONGSWORD_LEFT = punchyLongsword(-1.0F);
+
+    private static ItemTransform punchyLongsword(float side) {
+        return new ItemTransform(new Vector3f(0.0F, side * -90.0F, side * 55.0F),
+                new Vector3f(0.0F, 9.2F / 16.0F, -0.4F / 16.0F), new Vector3f(1.5F, 1.5F, 0.85F));
+    }
+
+    public static ItemTransform punchyHold(ItemStack stack, ItemDisplayContext context) {
+        if (!PunchyHands.drawing() || !usesLongswordHold(stack)) return null;
+        if (context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND) return PUNCHY_LONGSWORD_RIGHT;
+        return context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND ? PUNCHY_LONGSWORD_LEFT : null;
+    }
+
+    public static boolean usesLongswordHold(ItemStack stack) {
+        if (!"longsword".equals(CombatWeapons.weapon(stack.getItem()))) return false;
+        if (CombatWeapons.external(stack.getItem()) != null) return !keepsOwnHold(stack) && inHand(stack) == null;
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(FightClub.MOD_ID);
     }
 
     public static boolean keepsOwnHold(ItemStack stack) {

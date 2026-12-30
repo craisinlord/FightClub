@@ -98,7 +98,7 @@ public class CombatWeaponItem extends SwordItem {
 
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity user) {
-        return canThrow(material, weapon) || weapon.equals("longsword") ? 72000 : super.getUseDuration(stack, user);
+        return canThrow(material, weapon) || LongswordSpin.hasSpin(stack) ? 72000 : super.getUseDuration(stack, user);
     }
 
     @Override
@@ -142,6 +142,10 @@ public class CombatWeaponItem extends SwordItem {
 
     public static void afterHit(String material, String weapon, LivingEntity target, LivingEntity attacker) {
         if (attacker.level().isClientSide || !(attacker instanceof Player player)) return;
+        if (weapon.equals("mace")) {
+            MaceCharge.afterMappedHit(player, target);
+            return;
+        }
         WeaponSpec spec = WeaponSpecs.getOrLoadBuiltin(material, weapon);
         if (spec == null) return;
         if (weapon.equals("spear")) {

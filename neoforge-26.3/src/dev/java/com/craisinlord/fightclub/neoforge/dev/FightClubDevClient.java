@@ -13,6 +13,7 @@ public final class FightClubDevClient {
     public FightClubDevClient() {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             DevFixesTest.tick(Minecraft.getInstance());
+            com.craisinlord.fightclub.client.DevPunchyTest.tick(Minecraft.getInstance());
             com.craisinlord.fightclub.client.DevShots.tick(Minecraft.getInstance());
         });
     }

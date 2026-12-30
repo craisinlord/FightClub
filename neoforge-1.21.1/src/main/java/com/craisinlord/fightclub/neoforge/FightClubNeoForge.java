@@ -45,7 +45,7 @@ public final class FightClubNeoForge {
             for (String weapon : CompatMaterial.WEAPONS) {
                 compatItems.add(ITEMS.register(compat.itemPath(weapon), () -> compat.folder.equals("mysticalagriculture")
                         ? com.craisinlord.fightclub.neoforge.compat.TinkerableCombatWeaponItem.create(compat, weapon)
-                        : new CombatWeaponItem(compat.material, weapon, compat, com.craisinlord.fightclub.compat.CompatAbilities.properties(compat))));
+                        : new CombatWeaponItem(compat.specMaterial(), weapon, compat, com.craisinlord.fightclub.compat.CompatAbilities.properties(compat))));
             }
             FightClub.LOGGER.info("Fight Club: enabled {} weapons", compat.material);
         }
@@ -58,6 +58,10 @@ public final class FightClubNeoForge {
         particleTypes.register(com.craisinlord.fightclub.combat.CombatParticles.LONGSWORD_SWEEP_ID.getPath(),
                 () -> com.craisinlord.fightclub.combat.CombatParticles.LONGSWORD_SWEEP);
         particleTypes.register(modBus);
+        DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> recipeSerializers = DeferredRegister.create(Registries.RECIPE_SERIALIZER, FightClub.MOD_ID);
+        recipeSerializers.register(com.craisinlord.fightclub.compat.WeaponUpgradeRecipe.ID.getPath(),
+                () -> com.craisinlord.fightclub.compat.WeaponUpgradeRecipe.SERIALIZER);
+        recipeSerializers.register(modBus);
         modBus.addListener(FightClubNeoForge::registerPayloadHandlers);
         modBus.addListener((net.neoforged.neoforge.event.ModifyDefaultComponentsEvent event) -> {
             int size = com.craisinlord.fightclub.combat.CombatDefaults.potionStackSize();

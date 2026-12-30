@@ -1,7 +1,9 @@
 package com.craisinlord.fightclub.fabric;
 
 import com.craisinlord.fightclub.FightClub;
+import com.craisinlord.fightclub.combat.CombatPlatform;
 import com.craisinlord.fightclub.combat.CombatWeaponItem;
+import com.craisinlord.fightclub.compat.CompatMaterial;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.core.Registry;
@@ -49,6 +51,15 @@ public final class FightClubFabric implements ModInitializer {
                     id,
                     new CombatWeaponItem(material, weapon, tier(material), ResourceKey.create(Registries.ITEM, id)));
             combatItems.add(item);
+        }
+        for (CompatMaterial compat : CompatMaterial.values()) {
+            if (!compat.isActive(CombatPlatform::isModLoaded)) continue;
+            for (String weapon : CompatMaterial.WEAPONS) {
+                Identifier id = Identifier.fromNamespaceAndPath(FightClub.MOD_ID, compat.itemPath(weapon));
+                combatItems.add(Registry.register(BuiltInRegistries.ITEM, id, new CombatWeaponItem(compat.material, weapon,
+                        compat.tier(), ResourceKey.create(Registries.ITEM, id), compat.properties())));
+            }
+            FightClub.LOGGER.info("Fight Club: enabled {} weapons", compat.material);
         }
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT)
                 .register(output -> combatItems.stream().filter(item -> !com.craisinlord.fightclub.combat.ExternalWeapons.isReplaced(item)).forEach(output::prepend));

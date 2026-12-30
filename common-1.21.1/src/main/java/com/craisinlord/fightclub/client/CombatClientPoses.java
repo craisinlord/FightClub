@@ -182,7 +182,7 @@ public final class CombatClientPoses {
             if (kind.thrusts()) return CombatPose.SPEAR_LOWERED;
         }
         if (player.isUsingItem() && player.getUseItem() == main) {
-            if (kind == WeaponKind.LONGSWORD) return CombatPose.LONGSWORD_SPIN_CHARGE;
+            if (kind == WeaponKind.LONGSWORD && com.craisinlord.fightclub.combat.LongswordSpin.hasSpin(main)) return CombatPose.LONGSWORD_SPIN_CHARGE;
             if (kind == WeaponKind.SWORD && CombatVanillaRules.isSword(main)) return CombatVanillaRules.dualWielding(player) ? CombatPose.SWORD_BLOCK_DUAL : CombatPose.SWORD_BLOCK;
             if (kind == WeaponKind.DAGGER) return CombatPose.DAGGER_THROW;
         }

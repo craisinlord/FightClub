@@ -11,7 +11,17 @@ public final class PunchyHands {
     private static boolean wasThrowing;
     private static long released = Long.MIN_VALUE / 2;
 
+    private static boolean drawing;
+
     private PunchyHands() {}
+
+    public static void setDrawing(boolean active) {
+        drawing = active;
+    }
+
+    public static boolean drawing() {
+        return drawing && PunchyCompat.isLoaded();
+    }
 
     public static boolean takesOver(Player player, float partialTick) {
         if (!PunchyCompat.isLoaded() || PunchyCompat.ownsFirstPerson() || player.isScoping()

@@ -2,6 +2,8 @@ package com.craisinlord.fightclub.mixin;
 
 import com.craisinlord.fightclub.client.FirstPersonHands;
 import com.craisinlord.fightclub.client.PunchyHands;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -21,6 +23,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = FirstPersonHandsAndItemsRenderer.class, priority = 100)
 public abstract class ItemInHandRendererTakeoverMixin {
+    @WrapMethod(method = "submitHandsWithItems")
+    private void fightClub$drawingHands(float partialTick, PoseStack poseStack, SubmitNodeCollector collector,
+                                        PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, Operation<Void> original) {
+        PunchyHands.setDrawing(true);
+        try {
+            original.call(partialTick, poseStack, collector, playerState, state);
+        } finally {
+            PunchyHands.setDrawing(false);
+        }
+    }
+
     @Inject(method = "submitHandsWithItems", at = @At("HEAD"), cancellable = true)
     private void fightClub$takeover(float partialTick, PoseStack poseStack, SubmitNodeCollector collector,
                                     PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, CallbackInfo ci) {

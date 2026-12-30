@@ -262,7 +262,7 @@ public final class CombatChargeState {
     public static boolean isChargeWeapon(Item item) {
         String weapon = CombatWeapons.weapon(item);
         return "dagger".equals(weapon) || "spear".equals(weapon) || CombatWeapons.isTrident(item)
-                || (CombatWeapons.isMace(item) && MaceCharge.enabled() && MaceCharge.spec() != null && MaceCharge.spec().chargeTicks() > 0);
+                || (CombatWeapons.isMace(item) && MaceCharge.enabled() && CombatWeapons.maceSpec(item) != null && CombatWeapons.maceSpec(item).chargeTicks() > 0);
     }
 
     public static boolean isSpearWeapon(Item item) {
@@ -282,7 +282,7 @@ public final class CombatChargeState {
     public static int chargeTicksFor(Item item) {
         WeaponSpec spec = CombatWeapons.is(item, "dagger")
                 ? WeaponSpecs.getOrLoadBuiltin(CombatWeapons.material(item), "dagger")
-                : CombatWeapons.isMace(item) ? MaceCharge.spec() : thrustSpec(item);
+                : CombatWeapons.isMace(item) ? CombatWeapons.maceSpec(item) : thrustSpec(item);
         return spec == null ? 20 : Math.max(1, spec.chargeTicks());
     }
 

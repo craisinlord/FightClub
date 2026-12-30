@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ItemStackBackportSpearMixin {
     private static boolean fightClub$ownsUse(ItemStack stack) {
         ExternalWeapons.Entry external = CombatWeapons.external(stack.getItem());
-        if (external == null || !external.rightClick()) return false;
+        if (external == null || CombatWeapons.keepsOwnUse(stack)) return false;
         if (external.weapon().equals("longsword")) return LongswordSpin.hasSpin(stack);
         return CombatWeaponItem.canThrow(external.material(), external.weapon());
     }

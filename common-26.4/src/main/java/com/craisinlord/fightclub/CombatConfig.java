@@ -34,6 +34,7 @@ public final class CombatConfig {
     private static final String LEGACY_THROWING = "weapon_throwing";
     public static final String RECOVERY = gameplay("recovery", true, "Special attacks (charged hits, throws, smashes) have a short recovery before the weapon can be used again.");
     public static final String LONGSWORD_SPIN = gameplay("longsword_spin", true, "Hold right-click with a longsword to charge a spin attack that hits everything around you.");
+    public static final String MALLARD_GUARD_LONGSWORD_SPIN = gameplay("mallard_guard_longsword_spin", true, "With Mallard Guard installed: right-click with a longsword charges Fight Club's spin. Off: the spin is disabled so a longsword can use Mallard Guard's parry. Mallard Guard only parries with longswords listed in its config/mallard_guard/items.toml, such as fight_club:iron_longsword[guard=1].");
     public static final String MACE_CHARGE = gameplay("mace_charge", true, "Hold attack with a mace to charge it: release on the ground for a smash around you, or keep it charged while falling and release for a smash attack on the mob in front of or below you.");
     public static final String MACE_HIT_STREAK = gameplay("mace_hit_streak", true, "Consecutive mace hits stack an attack speed bonus (weapons/base/mace.json); a miss or a pause ends the streak.");
     public static final String ZOMBIE_LONGSWORDS = gameplay("zombie_longswords", true, "Some zombies, husks and zombie villagers spawn holding a longsword.");

@@ -1,0 +1,14 @@
+{
+  "requires_mod": "farmersdelight",
+  "weapon": "dagger",
+  "material": "rose",
+  "spec": {
+    "attack_damage": 3.5
+  },
+  "items": [
+    "progression_reborn:rose_knife"
+  ],
+  "replaces": [
+    "progression_reborn/rose"
+  ]
+}

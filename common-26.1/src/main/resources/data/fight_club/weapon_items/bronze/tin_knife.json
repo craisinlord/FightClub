@@ -1,0 +1,14 @@
+{
+  "requires_mod": "farmersdelight",
+  "weapon": "dagger",
+  "material": "tin",
+  "spec": {
+    "attack_damage": 2.5
+  },
+  "items": [
+    "bronze:tin_knife"
+  ],
+  "replaces": [
+    "bronze/tin"
+  ]
+}

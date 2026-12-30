@@ -1,0 +1,8 @@
+{
+  "weapon": "spear",
+  "material": "copper",
+  "kinetic_charge": true,
+  "items": [
+    "bronze:tin_spear"
+  ]
+}

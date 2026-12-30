@@ -1,0 +1,11 @@
+{
+  "requires_mod": "spears",
+  "weapon": "spear",
+  "material": "iron",
+  "items": [
+    "thesilverage:silver_spear"
+  ],
+  "replaces": [
+    "generic/silver"
+  ]
+}

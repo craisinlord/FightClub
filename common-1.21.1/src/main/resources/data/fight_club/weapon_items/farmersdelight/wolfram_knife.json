@@ -1,0 +1,14 @@
+{
+  "requires_mod": "farmersdelight",
+  "weapon": "dagger",
+  "material": "wolfram",
+  "spec": {
+    "attack_damage": 5.5
+  },
+  "items": [
+    "farmersdelight:wolfram_knife"
+  ],
+  "replaces": [
+    "subterrous/wolfram"
+  ]
+}

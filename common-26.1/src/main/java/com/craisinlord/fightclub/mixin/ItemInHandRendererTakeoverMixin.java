@@ -3,8 +3,11 @@ package com.craisinlord.fightclub.mixin;
 import com.craisinlord.fightclub.client.FirstPersonHands;
 import com.craisinlord.fightclub.client.PunchyHands;
 import com.google.common.base.MoreObjects;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -29,6 +32,17 @@ public abstract class ItemInHandRendererTakeoverMixin {
     @Shadow private float offHandHeight;
     @Shadow private float oOffHandHeight;
 
+    @WrapMethod(method = "renderHandsWithItems")
+    private void fightClub$drawingHands(float partialTick, PoseStack poseStack, SubmitNodeCollector collector, LocalPlayer player,
+                                        int light, Operation<Void> original) {
+        PunchyHands.setDrawing(true);
+        try {
+            original.call(partialTick, poseStack, collector, player, light);
+        } finally {
+            PunchyHands.setDrawing(false);
+        }
+    }
+
     @Inject(method = "renderHandsWithItems", at = @At("HEAD"), cancellable = true)
     private void fightClub$takeover(float partialTick, PoseStack poseStack, SubmitNodeCollector collector, LocalPlayer player,
                                     int light, CallbackInfo ci) {
@@ -47,6 +61,9 @@ public abstract class ItemInHandRendererTakeoverMixin {
         float offEquip = itemModelResolver.swapAnimationScale(offHandItem) * (1.0F - Mth.lerp(partialTick, oOffHandHeight, offHandHeight));
         hands.fightClub$drawHand(player, partialTick, xRot, InteractionHand.OFF_HAND, attack == InteractionHand.OFF_HAND ? swing : 0.0F,
                 offHandItem, offEquip, poseStack, collector, light, true);
+        Minecraft client = Minecraft.getInstance();
+        client.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
+        client.renderBuffers().bufferSource().endBatch();
         ci.cancel();
     }
 }

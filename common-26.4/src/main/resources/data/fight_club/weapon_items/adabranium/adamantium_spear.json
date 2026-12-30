@@ -1,0 +1,8 @@
+{
+  "weapon": "spear",
+  "material": "netherite",
+  "kinetic_charge": true,
+  "items": [
+    "adabranium:adamantium_spear"
+  ]
+}
